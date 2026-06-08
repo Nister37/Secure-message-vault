@@ -27,3 +27,11 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
 }
+
+tasks.named('bootRun') {
+    standardInput = System.in
+}
+
+tasks.named('javadoc') {
+    options.addBooleanOption('Xdoclint:all,-missing', true)
+}
