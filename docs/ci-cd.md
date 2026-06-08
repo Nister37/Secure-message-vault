@@ -10,7 +10,7 @@ application or push images to a registry.
 | Job | Purpose |
 | --- | --- |
 | `Gradle verification` | Run tests, Javadoc validation, and build the executable JAR with Java 21. |
-| `Frontend verification` | Install locked npm dependencies, run focused frontend tests, and build the Vite assets with Node.js 24. |
+| `Frontend verification` | Install locked npm dependencies, run focused frontend tests, and build the Vite React assets with Node.js 24. |
 | `Container smoke test` | Build both application images, start the full development stack, and verify backend health, the Vite page, and authenticated API access through the Vite proxy. |
 
 Gradle reports are uploaded as a workflow artifact and retained for seven days.

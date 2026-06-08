@@ -119,7 +119,8 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173`. Vite proxies `/api` requests to the backend.
+Open `http://localhost:5173`. Vite serves the React frontend and proxies
+`/api` requests to the backend.
 Set `VITE_API_PROXY_TARGET` before starting Vite when the backend uses another
 port.
 
@@ -132,8 +133,8 @@ docker compose up -d --build --wait
 ```
 
 Open `http://localhost:5173`. Vite redirects to the login page, serves the
-frontend, watches the bind-mounted source files, and proxies `/api` requests
-to the backend container.
+React frontend, watches the bind-mounted source files, and proxies `/api`
+requests to the backend container.
 
 If local ports are already in use, change `APP_PORT`, `FRONTEND_PORT`, or
 `DB_PORT` in `.env` before starting the stack.

@@ -9,7 +9,7 @@ PostgreSQL.
 | --- | --- | --- |
 | `postgres` | PostgreSQL database | `${DB_PORT:-5432}` |
 | `app` | Spring Boot backend API | `${APP_PORT:-8080}` |
-| `frontend` | Vite development server and `/api` proxy | `${FRONTEND_PORT:-5173}` |
+| `frontend` | Vite React development server and `/api` proxy | `${FRONTEND_PORT:-5173}` |
 
 ## Build And Start
 
@@ -66,7 +66,7 @@ docker compose down -v
 The backend image is built with a Gradle builder stage and runs from a
 distroless Java runtime as a non-root user.
 
-The frontend image contains Node.js, npm dependencies, and Vite. It is intended
-for local development rather than production deployment. Vite serves the
-source files with live reload and forwards `/api` requests to the `app`
+The frontend image contains Node.js, npm dependencies, React, and Vite. It is
+intended for local development rather than production deployment. Vite serves
+the source files with live reload and forwards `/api` requests to the `app`
 service, so browser requests remain same-origin.
