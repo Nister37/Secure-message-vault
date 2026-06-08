@@ -45,14 +45,43 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  frontend:
+    name: Frontend verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm test
+          npm run build
+
   containers:
     name: Container smoke test
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: gradle
+    needs:
+      - gradle
+      - frontend
     env:
       APP_ENCRYPTION_KEY: AAECAwQFBgcICQoLDA0ODw==
       APP_PORT: "18080"
+      FRONTEND_PORT: "13000"
       DB_PORT: "15432"
       DB_NAME: zadanie_rekrutacyjne
       DB_USERNAME: zadanie_rekrutacyjne
@@ -68,6 +97,19 @@ jobs:
 
       - name: Verify application health
         run: curl --fail --silent --show-error http://localhost:18080/actuator/health
+
+      - name: Verify frontend and API proxy
+        run: |
+          curl --fail --location --silent --show-error http://localhost:13000/
+          curl --fail --silent --show-error \
+            --cookie-jar session-cookies.txt \
+            --cookie session-cookies.txt \
+            --header "Content-Type: application/json" \
+            --data '{"username":"pawel","password":"password123"}' \
+            http://localhost:13000/api/auth/login
+          curl --fail --silent --show-error \
+            --cookie session-cookies.txt \
+            http://localhost:13000/api/messages
 
       - name: Show container logs on failure
         if: failure()
