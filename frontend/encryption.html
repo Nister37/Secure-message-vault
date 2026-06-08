@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Encrypt, decrypt, and review private messages.">
+    <title>Message workspace | Secure Messages</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="site-header">
+    <div class="header-inner">
+        <nav class="account-nav" aria-label="Account navigation">
+            <span class="account-name">Signed in as <strong>pawel</strong></span>
+            <a class="button button-secondary button-small" href="login.html">Log out</a>
+        </nav>
+    </div>
+</header>
+
+<main id="main-content" class="page-shell">
+    <section class="page-heading" aria-labelledby="workspace-title">
+        <p class="eyebrow">Message workspace</p>
+        <h1 id="workspace-title">Encrypt and decrypt securely</h1>
+        <p class="muted">
+            Plaintext is encrypted before storage. Only messages owned by
+            your account can be decrypted.
+        </p>
+    </section>
+
+    <div class="workspace-grid">
+        <section class="card operation-card" aria-labelledby="operation-title">
+            <div class="mode-tabs" role="tablist" aria-label="Message operation">
+                <button class="mode-tab mode-tab-active" type="button" role="tab"
+                        aria-selected="true" aria-label="Encrypt">
+                    <svg class="button-icon mode-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="8" cy="12" r="4"/>
+                        <path d="M12 12h9M18 12v3M15 12v2"/>
+                    </svg>
+                    <span class="mode-label">Encrypt</span>
+                </button>
+                <button class="mode-tab" type="button" role="tab"
+                        aria-selected="false" aria-label="Decrypt">
+                    <svg class="button-icon mode-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="10" width="14" height="11" rx="2"/>
+                        <path d="M8 10V7a4 4 0 0 1 7.5-2"/>
+                    </svg>
+                    <span class="mode-label">Decrypt</span>
+                </button>
+            </div>
+
+            <div class="card-content">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">New message</p>
+                        <h2 id="operation-title">Encrypt a message</h2>
+                    </div>
+                    <span class="character-count">0 / 10,000</span>
+                </div>
+
+                <form class="form-stack" action="#" method="post">
+                    <div class="form-field">
+                        <label for="message">Message</label>
+                        <textarea
+                                id="message"
+                                name="message"
+                                rows="9"
+                                placeholder="Enter the text you want to encrypt..."
+                                maxlength="10000"
+                                required></textarea>
+                        <p class="field-help">
+                            Your original text is never stored in the database.
+                        </p>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="button button-primary" type="submit">
+                            Encrypt message
+                        </button>
+                        <button class="button button-ghost icon-button" type="reset"
+                                aria-label="Clear message" title="Clear message">
+                            <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6"/>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <aside class="card result-card" aria-labelledby="result-title">
+            <div class="card-content">
+                <p class="eyebrow">Result</p>
+                <h2 id="result-title">Encrypted message</h2>
+                <div class="result-placeholder">
+                    <span class="result-icon result-sleep" aria-hidden="true">Zzz</span>
+                    <p>Your encrypted result will appear here.</p>
+                </div>
+                <button class="button button-secondary button-full" type="button"
+                        aria-label="Copy result" title="Copy result" disabled>
+                    <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="8" y="8" width="11" height="12" rx="2"/>
+                        <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/>
+                    </svg>
+                    <span class="copy-label">Copy result</span>
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <section class="card history-card" aria-labelledby="history-title">
+        <div class="card-content">
+            <div class="section-heading history-heading">
+                <div>
+                    <p class="eyebrow">Recent activity</p>
+                    <h2 id="history-title">Encrypted message history</h2>
+                </div>
+                <span class="history-count">2 messages</span>
+            </div>
+
+            <div class="history-list">
+                <article class="history-item">
+                    <div class="history-copy">
+                        <p class="encrypted-preview">
+                            rY1xQm7zM0qL9vT4cN2wF8kJ6pH3sA5d...
+                        </p>
+                        <time datetime="2026-06-08T18:42:00Z">June 8, 2026 at 20:42</time>
+                    </div>
+                    <button class="button button-ghost button-small" type="button">
+                        Use for decryption
+                    </button>
+                </article>
+
+                <article class="history-item">
+                    <div class="history-copy">
+                        <p class="encrypted-preview">
+                            Bp4nD8sK2vR7mC1xL6qW9jF3tZ5hG0aE...
+                        </p>
+                        <time datetime="2026-06-08T17:15:00Z">June 8, 2026 at 19:15</time>
+                    </div>
+                    <button class="button button-ghost button-small" type="button">
+                        Use for decryption
+                    </button>
+                </article>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>
