@@ -9,6 +9,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -35,6 +38,39 @@ class SecurityConfigurationIntegrationTest {
     void rejectsLoginWithoutCsrfToken() throws Exception {
         mockMvc.perform(post("/api/auth/login"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void writesSecurityHeadersAndCsrfCookieAttributes() throws Exception {
+        mockMvc.perform(get("/api/csrf"))
+                .andExpect(status().isOk())
+                .andExpect(header().string(
+                        "Content-Security-Policy",
+                        "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+                ))
+                .andExpect(header().string("Referrer-Policy", "no-referrer"))
+                .andExpect(header().string(
+                        "Permissions-Policy",
+                        "camera=(), microphone=(), geolocation=()"
+                ))
+                .andExpect(header().string("Cross-Origin-Opener-Policy", "same-origin"))
+                .andExpect(header().string("Cross-Origin-Resource-Policy", "same-origin"))
+                .andExpect(header().string(
+                        HttpHeaders.SET_COOKIE,
+                        containsString("XSRF-TOKEN=")
+                ))
+                .andExpect(header().string(
+                        HttpHeaders.SET_COOKIE,
+                        containsString("Path=/")
+                ))
+                .andExpect(header().string(
+                        HttpHeaders.SET_COOKIE,
+                        containsString("SameSite=Lax")
+                ))
+                .andExpect(header().string(
+                        HttpHeaders.SET_COOKIE,
+                        not(containsString("HttpOnly"))
+                ));
     }
 
     @Test

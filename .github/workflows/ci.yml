@@ -104,7 +104,13 @@ jobs:
           curl --fail --silent --show-error \
             --cookie-jar session-cookies.txt \
             --cookie session-cookies.txt \
+            http://localhost:13000/api/csrf > csrf.json
+          CSRF_TOKEN=$(python3 -c "import json; print(json.load(open('csrf.json'))['token'])")
+          curl --fail --silent --show-error \
+            --cookie-jar session-cookies.txt \
+            --cookie session-cookies.txt \
             --header "Content-Type: application/json" \
+            --header "X-XSRF-TOKEN: ${CSRF_TOKEN}" \
             --data '{"username":"pawel","password":"password123"}' \
             http://localhost:13000/api/auth/login
           curl --fail --silent --show-error \

@@ -3,6 +3,7 @@ package be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.controller;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.controller.dto.AuthRequest;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.controller.dto.AuthUserResponse;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security.DatabaseUserDetailsService;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security.LoginAttemptRateLimiter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -11,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
@@ -28,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
+    private final LoginAttemptRateLimiter loginAttemptRateLimiter;
 
     @PostMapping(path = "/login", consumes = MediaType.APPLICATION_JSON_VALUE)
     public AuthUserResponse login(
@@ -54,18 +57,30 @@ public class AuthController {
             HttpServletRequest request,
             HttpServletResponse response
     ) {
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        DatabaseUserDetailsService.normalizeUsername(credentials.username()),
-                        credentials.password()
-                )
-        );
+        String username = DatabaseUserDetailsService.normalizeUsername(credentials.username());
+        String remoteAddress = request.getRemoteAddr();
+
+        loginAttemptRateLimiter.ensureLoginAllowed(username, remoteAddress);
+
+        Authentication authentication;
+        try {
+            authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            username,
+                            credentials.password()
+                    )
+            );
+        } catch (BadCredentialsException exception) {
+            loginAttemptRateLimiter.recordFailedLogin(username, remoteAddress);
+            throw exception;
+        }
 
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
         securityContextRepository.saveContext(context, request, response);
 
+        loginAttemptRateLimiter.recordSuccessfulLogin(username, remoteAddress);
         return new AuthUserResponse(authentication.getName());
     }
 }
