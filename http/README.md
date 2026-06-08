@@ -9,6 +9,7 @@ Use them when the local stack is running:
 docker compose up -d --build --wait
 ```
 
-Run the login request before protected API requests. IntelliJ keeps the
-`JSESSIONID` cookie in its HTTP Client cookie jar.
+Run the CSRF token request before unsafe API requests (`POST`, `PUT`,
+`PATCH`, `DELETE`). IntelliJ keeps the `XSRF-TOKEN` and `JSESSIONID` cookies
+in its HTTP Client cookie jar.
 

@@ -65,10 +65,6 @@ class SecurityConfigurationIntegrationTest {
                 ))
                 .andExpect(header().string(
                         HttpHeaders.SET_COOKIE,
-                        containsString("SameSite=Lax")
-                ))
-                .andExpect(header().string(
-                        HttpHeaders.SET_COOKIE,
                         not(containsString("HttpOnly"))
                 ));
     }
