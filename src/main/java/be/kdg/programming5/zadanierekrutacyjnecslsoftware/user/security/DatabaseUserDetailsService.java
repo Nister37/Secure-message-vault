@@ -1,6 +1,7 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security;
 
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.persistence.AppUserRepository;
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -12,12 +13,9 @@ import java.util.Locale;
 
 @Service
 @NullMarked
+@RequiredArgsConstructor
 public class DatabaseUserDetailsService implements UserDetailsService {
     private final AppUserRepository userRepository;
-
-    public DatabaseUserDetailsService(AppUserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
 
     @Override
     public UserDetails loadUserByUsername(String username) {

@@ -11,6 +11,7 @@ import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.InvalidEncryptedMessageException;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.MessageCryptoException;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,14 +23,10 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping(path = "/api/messages", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequiredArgsConstructor
 public class MessageController {
     private final MessageService messageService;
     private final CurrentUserProvider currentUserProvider;
-
-    public MessageController(MessageService messageService, CurrentUserProvider currentUserProvider) {
-        this.messageService = messageService;
-        this.currentUserProvider = currentUserProvider;
-    }
 
     @PostMapping(path = "/encrypt", consumes = MediaType.APPLICATION_JSON_VALUE)
     public MessageResponse encrypt(@Valid @RequestBody EncryptMessageRequest request) {

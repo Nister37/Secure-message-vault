@@ -3,6 +3,7 @@ package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.MessageCryptoException;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.persistence.EncryptedMessageEntity;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.persistence.EncryptedMessageRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,19 +12,12 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class MessageService {
     private static final int HISTORY_LIMIT = 20;
 
     private final MessageCipher messageCipher;
     private final EncryptedMessageRepository messageRepository;
-
-    public MessageService(
-            MessageCipher messageCipher,
-            EncryptedMessageRepository messageRepository
-    ) {
-        this.messageCipher = messageCipher;
-        this.messageRepository = messageRepository;
-    }
 
     @Transactional
     public StoredMessage encrypt(UUID ownerId, String plaintext) {

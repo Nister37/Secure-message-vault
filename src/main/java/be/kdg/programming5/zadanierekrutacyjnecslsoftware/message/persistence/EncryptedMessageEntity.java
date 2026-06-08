@@ -4,12 +4,17 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
 @Table(name = "encrypted_messages")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class EncryptedMessageEntity {
     @Id
     private UUID id;
@@ -23,9 +28,6 @@ public class EncryptedMessageEntity {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
-    protected EncryptedMessageEntity() {
-    }
-
     public EncryptedMessageEntity(UUID ownerId, String encryptedMessage) {
         this.id = UUID.randomUUID();
         this.ownerId = ownerId;
@@ -33,19 +35,4 @@ public class EncryptedMessageEntity {
         this.createdAt = Instant.now();
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getOwnerId() {
-        return ownerId;
-    }
-
-    public String getEncryptedMessage() {
-        return encryptedMessage;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
 }
