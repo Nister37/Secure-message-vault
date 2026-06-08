@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: zadanie-rekrutacyjne-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-zadanie_rekrutacyjne}
+      POSTGRES_USER: ${DB_USERNAME:-zadanie_rekrutacyjne}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-zadanie_rekrutacyjne}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: zadanie-rekrutacyjne-backend:${IMAGE_TAG:-local}
+    container_name: zadanie-rekrutacyjne-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: container
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?Set APP_ENCRYPTION_KEY in .env}
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-zadanie_rekrutacyjne}
+      DB_USERNAME: ${DB_USERNAME:-zadanie_rekrutacyjne}
+      DB_PASSWORD: ${DB_PASSWORD:-zadanie_rekrutacyjne}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - /busybox/sh
+        - -c
+        - /busybox/wget -q -O - http://127.0.0.1:8080/actuator/health | /busybox/grep -q '"status":"UP"'
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  postgres-data:

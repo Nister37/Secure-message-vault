@@ -1,0 +1,21 @@
+spring:
+  config:
+    import: optional:file:/app/.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://postgres:5432/zadanie_rekrutacyjne}
+    username: ${DB_USERNAME:zadanie_rekrutacyjne}
+    password: ${DB_PASSWORD:zadanie_rekrutacyjne}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
