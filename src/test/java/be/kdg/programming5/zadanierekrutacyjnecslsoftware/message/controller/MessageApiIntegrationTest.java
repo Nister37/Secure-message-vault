@@ -16,6 +16,7 @@ import org.springframework.web.context.WebApplicationContext;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -48,6 +49,7 @@ class MessageApiIntegrationTest {
 
         MvcResult encryptResult = mockMvc.perform(post("/api/messages/encrypt")
                         .session(session)
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"message":"REST secret"}
@@ -68,6 +70,7 @@ class MessageApiIntegrationTest {
 
         mockMvc.perform(post("/api/messages/decrypt")
                         .session(session)
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"message":"%s"}
@@ -91,8 +94,17 @@ class MessageApiIntegrationTest {
     }
 
     @Test
+    void exposesCsrfTokenWithoutAuthentication() throws Exception {
+        mockMvc.perform(get("/api/csrf"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.headerName").value("X-XSRF-TOKEN"))
+                .andExpect(jsonPath("$.token").isNotEmpty());
+    }
+
+    @Test
     void rejectsInvalidLogin() throws Exception {
         mockMvc.perform(post("/api/auth/login")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"username":"pawel","password":"wrong-password"}
@@ -105,7 +117,9 @@ class MessageApiIntegrationTest {
     void logoutInvalidatesSession() throws Exception {
         MockHttpSession session = login("pawel", "password123");
 
-        mockMvc.perform(post("/api/auth/logout").session(session))
+        mockMvc.perform(post("/api/auth/logout")
+                        .session(session)
+                        .with(csrf()))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/messages").session(session))
@@ -120,6 +134,7 @@ class MessageApiIntegrationTest {
 
         MvcResult encryptResult = mockMvc.perform(post("/api/messages/encrypt")
                         .session(ownerSession)
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"message":"owned secret"}
@@ -134,6 +149,7 @@ class MessageApiIntegrationTest {
 
         mockMvc.perform(post("/api/messages/decrypt")
                         .session(otherSession)
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"message":"%s"}
@@ -149,6 +165,7 @@ class MessageApiIntegrationTest {
 
         mockMvc.perform(post("/api/messages/encrypt")
                         .session(ownerSession)
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"message":"pawel secret"}
@@ -162,6 +179,7 @@ class MessageApiIntegrationTest {
 
     private MockHttpSession login(String username, String password) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/auth/login")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"username":"%s","password":"%s"}
@@ -173,5 +191,19 @@ class MessageApiIntegrationTest {
         MockHttpSession session = (MockHttpSession) result.getRequest().getSession(false);
         assertNotNull(session);
         return session;
+    }
+
+    @Test
+    void rejectsUnsafeRequestsWithoutCsrfToken() throws Exception {
+        MockHttpSession session = login("pawel", "password123");
+
+        mockMvc.perform(post("/api/messages/encrypt")
+                        .session(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"message":"CSRF should block this"}
+                                """))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
     }
 }

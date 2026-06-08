@@ -4,6 +4,14 @@
 
 @baseUrl = http://localhost:8080
 
+### CSRF token - 200 OK
+GET {{baseUrl}}/api/csrf
+Accept: application/json
+
+> {%
+    client.global.set("csrfToken", response.body.token);
+%}
+
 ### Protected history without login - 401 Unauthorized
 ### Run this before login, or after logout.
 GET {{baseUrl}}/api/messages
@@ -14,6 +22,7 @@ Accept: application/json
 POST {{baseUrl}}/api/messages/encrypt
 Accept: application/json
 Content-Type: application/json
+X-XSRF-TOKEN: {{csrfToken}}
 
 {
   "message": "REST client example"
@@ -31,6 +40,7 @@ Accept: application/json
 POST {{baseUrl}}/api/messages/decrypt
 Accept: application/json
 Content-Type: application/json
+X-XSRF-TOKEN: {{csrfToken}}
 
 {
   "message": "{{encryptedMessage}}"
@@ -40,6 +50,7 @@ Content-Type: application/json
 POST {{baseUrl}}/api/messages/encrypt
 Accept: application/json
 Content-Type: application/json
+X-XSRF-TOKEN: {{csrfToken}}
 
 {
   "message": " "
@@ -49,6 +60,7 @@ Content-Type: application/json
 POST {{baseUrl}}/api/messages/decrypt
 Accept: application/json
 Content-Type: application/json
+X-XSRF-TOKEN: {{csrfToken}}
 
 {
   "message": "not valid encrypted data"

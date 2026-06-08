@@ -4,10 +4,19 @@
 
 @baseUrl = http://localhost:8080
 
+### CSRF token - 200 OK
+GET {{baseUrl}}/api/csrf
+Accept: application/json
+
+> {%
+    client.global.set("csrfToken", response.body.token);
+%}
+
 ### Login as Pawel - 200 OK
 POST {{baseUrl}}/api/auth/login
 Accept: application/json
 Content-Type: application/json
+X-XSRF-TOKEN: {{csrfToken}}
 
 {
   "username": "pawel",
@@ -18,6 +27,7 @@ Content-Type: application/json
 POST {{baseUrl}}/api/auth/login
 Accept: application/json
 Content-Type: application/json
+X-XSRF-TOKEN: {{csrfToken}}
 
 {
   "username": "tomasz",
@@ -28,6 +38,7 @@ Content-Type: application/json
 POST {{baseUrl}}/api/auth/login
 Accept: application/json
 Content-Type: application/json
+X-XSRF-TOKEN: {{csrfToken}}
 
 {
   "username": "pawel",
@@ -37,4 +48,5 @@ Content-Type: application/json
 ### Logout - 204 No Content
 POST {{baseUrl}}/api/auth/logout
 Accept: application/json
+X-XSRF-TOKEN: {{csrfToken}}
 
