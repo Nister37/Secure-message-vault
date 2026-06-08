@@ -1,0 +1,56 @@
+### ===========================================
+### Messages API Manual Checks
+### ===========================================
+
+@baseUrl = http://localhost:8080
+
+### Protected history without login - 401 Unauthorized
+### Run this before login, or after logout.
+GET {{baseUrl}}/api/messages
+Accept: application/json
+
+### Encrypt message - 200 OK
+### Run a login request from auth-api.http first.
+POST {{baseUrl}}/api/messages/encrypt
+Accept: application/json
+Content-Type: application/json
+
+{
+  "message": "REST client example"
+}
+
+> {%
+    client.global.set("encryptedMessage", response.body.message);
+%}
+
+### History - 200 OK
+GET {{baseUrl}}/api/messages
+Accept: application/json
+
+### Decrypt last encrypted message - 200 OK
+POST {{baseUrl}}/api/messages/decrypt
+Accept: application/json
+Content-Type: application/json
+
+{
+  "message": "{{encryptedMessage}}"
+}
+
+### Encrypt blank message - 400 Bad Request
+POST {{baseUrl}}/api/messages/encrypt
+Accept: application/json
+Content-Type: application/json
+
+{
+  "message": " "
+}
+
+### Decrypt invalid message - 422 Unprocessable Entity
+POST {{baseUrl}}/api/messages/decrypt
+Accept: application/json
+Content-Type: application/json
+
+{
+  "message": "not valid encrypted data"
+}
+

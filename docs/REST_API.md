@@ -9,7 +9,8 @@ with BCrypt password hashes, plus encrypted message text with the authenticated
 owner's ID.
 
 Setup instructions are in [SETUP.md](../SETUP.md). Manual API checks are in
-[MANUAL_TESTING.md](MANUAL_TESTING.md).
+[MANUAL_TESTING.md](MANUAL_TESTING.md) and the IntelliJ HTTP Client files under
+[`http/`](../http/).
 
 ## Endpoints
 

@@ -3,6 +3,7 @@
 ## Prerequisites
 
 - Java 21
+- Node.js 24 with npm
 - Docker with Docker Compose
 
 ## Runtime Configuration
@@ -32,6 +33,8 @@ Database settings:
 | Environment variable | Default |
 | --- | --- |
 | `APP_ENCRYPTION_KEY` | Local `.env` example key |
+| `APP_PORT` | `8080` |
+| `FRONTEND_PORT` | `5173` |
 | `DB_NAME` | `zadanie_rekrutacyjne` |
 | `DB_PORT` | `5432` |
 | `DB_URL` | `jdbc:postgresql://localhost:5432/zadanie_rekrutacyjne` |
@@ -106,21 +109,40 @@ Linux:
 
 Flyway runs database migrations on startup and seeds the local login users.
 
+## Run Frontend Locally
+
+With the backend running on port `8080`:
+
+```text
+cd frontend
+npm ci
+npm run dev
+```
+
+Open `http://localhost:5173`. Vite proxies `/api` requests to the backend.
+Set `VITE_API_PROXY_TARGET` before starting Vite when the backend uses another
+port.
+
 ## Run Full App Stack
 
-Build and start the backend container plus PostgreSQL:
+Build and start PostgreSQL, the backend, and the Vite development server:
 
 ```text
 docker compose up -d --build --wait
 ```
 
-If local port `8080` is already in use, change `APP_PORT` in `.env` before
-starting the stack.
+Open `http://localhost:5173`. Vite redirects to the login page, serves the
+frontend, watches the bind-mounted source files, and proxies `/api` requests
+to the backend container.
+
+If local ports are already in use, change `APP_PORT`, `FRONTEND_PORT`, or
+`DB_PORT` in `.env` before starting the stack.
 
 Check the container health endpoint:
 
 ```text
 curl --fail http://localhost:8080/actuator/health
+curl --fail --location http://localhost:5173/
 ```
 
 Stop the stack:
@@ -135,10 +157,22 @@ PowerShell:
 
 ```powershell
 .\gradlew.bat test
+Push-Location frontend
+npm ci
+npm test
+npm run build
+Pop-Location
 ```
 
 Linux:
 
 ```bash
 ./gradlew test
+cd frontend && npm ci && npm test && npm run build
 ```
+
+## Manual HTTP Checks
+
+Manual IntelliJ HTTP Client requests live in `http/`. They are useful for
+quick smoke checks while developing, but automated coverage still lives in the
+Gradle and npm tests.

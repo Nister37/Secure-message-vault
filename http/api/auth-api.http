@@ -1,0 +1,40 @@
+### ===========================================
+### Auth API Manual Checks
+### ===========================================
+
+@baseUrl = http://localhost:8080
+
+### Login as Pawel - 200 OK
+POST {{baseUrl}}/api/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "username": "pawel",
+  "password": "password123"
+}
+
+### Login as Tomasz - 200 OK
+POST {{baseUrl}}/api/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "username": "tomasz",
+  "password": "password123"
+}
+
+### Invalid login - 401 Unauthorized
+POST {{baseUrl}}/api/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "username": "pawel",
+  "password": "wrong-password"
+}
+
+### Logout - 204 No Content
+POST {{baseUrl}}/api/auth/logout
+Accept: application/json
+
