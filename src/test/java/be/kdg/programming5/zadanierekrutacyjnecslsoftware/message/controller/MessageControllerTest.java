@@ -1,41 +1,57 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller;
 
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.AesGcmMessageCipher;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.MessageCipher;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.CurrentUserProvider;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.MessageService;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.StoredMessage;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.DecryptMessageRequest;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.EncryptMessageRequest;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.GlobalExceptionHandler;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.MessageCryptoException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import javax.crypto.spec.SecretKeySpec;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
 
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.is;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.Mockito.mock;
 
 class MessageControllerTest {
 
+    private static final UUID OWNER_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
+
     private MockMvc mockMvc;
-    private MessageCipher messageCipher;
+    private MessageService messageService;
 
     @BeforeEach
     void setUp() {
-        messageCipher = new AesGcmMessageCipher(new SecretKeySpec(new byte[16], "AES"));
+        messageService = mock(MessageService.class);
+        CurrentUserProvider currentUserProvider = () -> OWNER_ID;
         mockMvc = MockMvcBuilders
-                .standaloneSetup(new MessageController(messageCipher))
+                .standaloneSetup(new MessageController(messageService, currentUserProvider))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
 
     @Test
-    void encryptsAndDecryptsMessagesThroughJsonEndpoints() throws Exception {
-        String encryptedMessage = messageCipher.encrypt("REST secret");
+    void encryptsMessagesThroughJsonEndpoint() throws Exception {
+        when(messageService.encrypt(OWNER_ID, "REST secret"))
+                .thenReturn(new StoredMessage(
+                        UUID.randomUUID(),
+                        "encrypted",
+                        Instant.parse("2026-01-01T12:00:00Z")
+                ));
 
         mockMvc.perform(post("/api/messages/encrypt")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -43,16 +59,43 @@ class MessageControllerTest {
                                 {"message":"REST secret"}
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.message").isString())
+                .andExpect(jsonPath("$.message").value("encrypted"))
                 .andExpect(jsonPath("$.message", not(is("REST secret"))));
+
+        verify(messageService).encrypt(OWNER_ID, "REST secret");
+    }
+
+    @Test
+    void decryptsOwnedMessagesThroughJsonEndpoint() throws Exception {
+        when(messageService.decrypt(OWNER_ID, "encrypted"))
+                .thenReturn("REST secret");
 
         mockMvc.perform(post("/api/messages/decrypt")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"message":"%s"}
-                                """.formatted(encryptedMessage)))
+                                {"message":"encrypted"}
+                                """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("REST secret"));
+
+        verify(messageService).decrypt(OWNER_ID, "encrypted");
+    }
+
+    @Test
+    void returnsOwnedMessageHistory() throws Exception {
+        UUID messageId = UUID.fromString("22222222-2222-2222-2222-222222222222");
+        when(messageService.history(OWNER_ID))
+                .thenReturn(List.of(new StoredMessage(
+                        messageId,
+                        "encrypted",
+                        Instant.parse("2026-01-01T12:00:00Z")
+                )));
+
+        mockMvc.perform(get("/api/messages"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.messages[0].id").value(messageId.toString()))
+                .andExpect(jsonPath("$.messages[0].message").value("encrypted"))
+                .andExpect(jsonPath("$.messages[0].createdAt").value("2026-01-01T12:00:00Z"));
     }
 
     @Test
@@ -88,22 +131,10 @@ class MessageControllerTest {
     }
 
     @Test
-    void acceptsEncryptedOutputProducedFromMaximumUnicodePlaintext() throws Exception {
-        String maximumUnicodePlaintext =
-                "\u0800".repeat(EncryptMessageRequest.MAX_MESSAGE_CHARACTERS);
-        String encryptedMessage = messageCipher.encrypt(maximumUnicodePlaintext);
-
-        mockMvc.perform(post("/api/messages/decrypt")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"message":"%s"}
-                                """.formatted(encryptedMessage)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.message").value(maximumUnicodePlaintext));
-    }
-
-    @Test
     void returnsGenericErrorForInvalidCiphertext() throws Exception {
+        when(messageService.decrypt(OWNER_ID, "invalid Base64!"))
+                .thenThrow(new MessageCryptoException("Message could not be decrypted"));
+
         mockMvc.perform(post("/api/messages/decrypt")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""

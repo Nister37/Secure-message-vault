@@ -9,6 +9,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class EncryptionConfigurationTest {
 
+    private static final String KEY_ERROR_MESSAGE =
+            "APP_ENCRYPTION_KEY must contain a Base64-encoded 128-bit AES key";
+
     private final EncryptionConfiguration configuration = new EncryptionConfiguration();
 
     @Test
@@ -23,10 +26,13 @@ class EncryptionConfigurationTest {
     @Test
     void rejectsMissingMalformedAndIncorrectLengthKeys() {
         assertThatThrownBy(() -> configuration.messageCipher(""))
-                .isInstanceOf(CryptoConfigurationException.class);
+                .isInstanceOf(CryptoConfigurationException.class)
+                .hasMessage(KEY_ERROR_MESSAGE);
         assertThatThrownBy(() -> configuration.messageCipher("not Base64!"))
-                .isInstanceOf(CryptoConfigurationException.class);
+                .isInstanceOf(CryptoConfigurationException.class)
+                .hasMessage(KEY_ERROR_MESSAGE);
         assertThatThrownBy(() -> configuration.messageCipher("AAECAwQFBgc="))
-                .isInstanceOf(CryptoConfigurationException.class);
+                .isInstanceOf(CryptoConfigurationException.class)
+                .hasMessage(KEY_ERROR_MESSAGE);
     }
 }
