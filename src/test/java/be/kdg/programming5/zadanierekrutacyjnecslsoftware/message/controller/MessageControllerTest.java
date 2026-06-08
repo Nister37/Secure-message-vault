@@ -5,7 +5,7 @@ import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.Messa
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.StoredMessage;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.DecryptMessageRequest;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.EncryptMessageRequest;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.GlobalExceptionHandler;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.web.GlobalExceptionHandler;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.MessageCryptoException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

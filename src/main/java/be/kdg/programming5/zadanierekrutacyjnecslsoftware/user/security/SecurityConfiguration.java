@@ -1,6 +1,6 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security;
 
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.ApiError;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.web.ApiError;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
@@ -35,6 +35,8 @@ public class SecurityConfiguration {
                         securityContext.securityContextRepository(securityContextRepository)
                 )
                 .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**")
+                        .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .anyRequest().authenticated()
                 )

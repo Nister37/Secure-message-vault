@@ -1,6 +1,6 @@
-package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception;
+package be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.web;
 
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.ApiError;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.InvalidEncryptedMessageException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;

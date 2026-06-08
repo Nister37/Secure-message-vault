@@ -1,4 +1,4 @@
-package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto;
+package be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.web;
 
 import java.util.Map;
 
