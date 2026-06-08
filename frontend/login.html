@@ -8,44 +8,7 @@
     <link rel="stylesheet" href="styles/main.css">
 </head>
 <body class="auth-page">
-<main class="auth-layout">
-    <section class="auth-card" aria-labelledby="login-title">
-        <h2 id="login-title">Sign in to your account</h2>
-        <p class="muted">Enter your credentials to open the message workspace.</p>
-
-        <form id="login-form" class="form-stack">
-            <div class="form-field">
-                <label for="username">Username</label>
-                <input
-                        id="username"
-                        name="username"
-                        type="text"
-                        autocomplete="username"
-                        placeholder="Enter your username"
-                        required>
-            </div>
-
-            <div class="form-field">
-                <div class="label-row">
-                    <label for="password">Password</label>
-                </div>
-                <input
-                        id="password"
-                        name="password"
-                        type="password"
-                        autocomplete="current-password"
-                        placeholder="Enter your password"
-                        required>
-            </div>
-
-            <p id="login-feedback" class="feedback" role="alert" hidden></p>
-
-            <button id="login-submit" class="button button-primary button-full" type="submit">
-                Sign in
-            </button>
-        </form>
-    </section>
-</main>
-<script type="module" src="scripts/pages/login.js"></script>
+<div id="root"></div>
+<script type="module" src="scripts/main/login.jsx"></script>
 </body>
 </html>

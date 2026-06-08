@@ -1,3 +1,4 @@
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
 
@@ -6,6 +7,7 @@ const apiProxyTarget =
 
 export default defineConfig({
     plugins: [
+        react(),
         {
             name: "redirect-root-to-login",
             configureServer(server) {

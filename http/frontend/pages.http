@@ -11,6 +11,5 @@ GET {{frontendUrl}}/
 GET {{frontendUrl}}/login.html
 
 ### Workspace HTML shell
-### The body starts hidden; browser JavaScript reveals it only after session validation.
+### React renders the workspace only after session validation.
 GET {{frontendUrl}}/encryption.html
-
