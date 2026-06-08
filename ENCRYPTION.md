@@ -65,7 +65,7 @@ flowchart LR
     Cipher["Cipher"]
     Encoded["Base64 message"]
 
-    Config -->|"supplies 16-byte AES key"| Key
+    Config -->|"supplies 128-bit AES key"| Key
     Random -->|"generates IV"| Params
     Key --> Cipher
     Params --> Cipher
@@ -74,7 +74,7 @@ flowchart LR
 
 | Object | Purpose | Important constraint |
 | --- | --- | --- |
-| `SecretKey` | Holds the symmetric AES key used for encryption and decryption. | Must be AES and exactly 16 bytes. Never log or store it with ciphertext. |
+| `SecretKey` | Holds the symmetric AES key used for encryption and decryption. | Must be AES and exactly 128 bits. Never log or store it with ciphertext. |
 | `SecureRandom` | Generates unpredictable IV values. | `Random` and `Math.random()` are not suitable for cryptography. |
 | `GCMParameterSpec` | Supplies the IV and authentication-tag size to GCM. | Decryption must use the IV stored with that encrypted message. |
 | `Cipher` | Performs one encryption or decryption operation. | It is stateful and not thread-safe, so each operation creates a new instance. |
@@ -143,7 +143,7 @@ later operations cannot silently use an incompatible key.
 flowchart TD
     Start["Receive SecretKey"] --> AES{"AES algorithm?"}
     AES -- No --> Reject["Reject configuration"]
-    AES -- Yes --> Length{"Exactly 16 bytes?"}
+    AES -- Yes --> Length{"Exactly 128 bits?"}
     Length -- No --> Reject
     Length -- Yes --> Store["Store key"]
 ```

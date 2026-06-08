@@ -19,6 +19,8 @@ import java.util.Base64;
 public class EncryptionConfiguration {
 
     private static final int AES_KEY_LENGTH_BYTES = 16;
+    private static final String KEY_ERROR_MESSAGE =
+            "APP_ENCRYPTION_KEY must contain a Base64-encoded 128-bit AES key";
 
     @Bean
     MessageCipher messageCipher(@Value("${app.encryption.key}") String encodedKey) {
@@ -28,23 +30,17 @@ public class EncryptionConfiguration {
 
     private byte[] decodeKey(String encodedKey) {
         if (encodedKey == null || encodedKey.isBlank()) {
-            throw new CryptoConfigurationException(
-                    "APP_ENCRYPTION_KEY must contain a Base64-encoded 128-bit AES key"
-            );
+            throw new CryptoConfigurationException(KEY_ERROR_MESSAGE);
         }
 
         try {
             byte[] keyBytes = Base64.getDecoder().decode(encodedKey);
             if (keyBytes.length != AES_KEY_LENGTH_BYTES) {
-                throw new CryptoConfigurationException(
-                        "APP_ENCRYPTION_KEY must decode to exactly 16 bytes"
-                );
+                throw new CryptoConfigurationException(KEY_ERROR_MESSAGE);
             }
             return keyBytes;
         } catch (IllegalArgumentException exception) {
-            throw new CryptoConfigurationException(
-                    "APP_ENCRYPTION_KEY must be valid Base64", exception
-            );
+            throw new CryptoConfigurationException(KEY_ERROR_MESSAGE, exception);
         }
     }
 }

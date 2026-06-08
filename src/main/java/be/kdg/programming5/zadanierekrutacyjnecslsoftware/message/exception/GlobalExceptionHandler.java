@@ -4,6 +4,7 @@ import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -45,6 +46,15 @@ public class GlobalExceptionHandler {
                 .body(new ApiError(
                         "MALFORMED_REQUEST",
                         "Request body is malformed"
+                ));
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    ResponseEntity<ApiError> handleBadCredentials() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(new ApiError(
+                        "INVALID_CREDENTIALS",
+                        "Username or password is invalid"
                 ));
     }
 }
