@@ -46,7 +46,10 @@ export function WorkspacePage() {
     );
     const [feedback, setFeedback] = useState(EMPTY_FEEDBACK);
     const [history, setHistory] = useState([]);
+    const [historyPage, setHistoryPage] = useState(0);
+    const [hasMoreHistory, setHasMoreHistory] = useState(false);
     const [isHistoryLoading, setIsHistoryLoading] = useState(true);
+    const [isMoreHistoryLoading, setIsMoreHistoryLoading] = useState(false);
     const [isReady, setIsReady] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -57,12 +60,22 @@ export function WorkspacePage() {
         loadingAction: activeMode === "encrypt" ? "Encrypting..." : "Decrypting...",
     };
 
-    async function loadHistory() {
-        setIsHistoryLoading(true);
+    async function loadHistory(page = 0, append = false) {
+        if (append) {
+            setIsMoreHistoryLoading(true);
+        } else {
+            setIsHistoryLoading(true);
+        }
 
         try {
-            const response = await getMessageHistory();
-            setHistory(response.messages);
+            const response = await getMessageHistory(page);
+            setHistory((currentHistory) => (
+                append
+                    ? [...currentHistory, ...response.messages]
+                    : response.messages
+            ));
+            setHistoryPage(page);
+            setHasMoreHistory(response.hasMore);
             return true;
         } catch (error) {
             if (error.status === 401) {
@@ -76,7 +89,11 @@ export function WorkspacePage() {
             });
             return true;
         } finally {
-            setIsHistoryLoading(false);
+            if (append) {
+                setIsMoreHistoryLoading(false);
+            } else {
+                setIsHistoryLoading(false);
+            }
         }
     }
 
@@ -117,6 +134,10 @@ export function WorkspacePage() {
         dispatch({ type: "setInput", mode: "decrypt", input: message });
         dispatch({ type: "setMode", mode: "decrypt" });
         setFeedback(EMPTY_FEEDBACK);
+    }
+
+    function handleLoadMoreHistory() {
+        return loadHistory(historyPage + 1, true);
     }
 
     async function handleSubmit(event) {
@@ -254,8 +275,11 @@ export function WorkspacePage() {
 
                 <HistoryList
                     sectionRef={historyCardRef}
+                    hasMore={hasMoreHistory}
                     messages={history}
                     isLoading={isHistoryLoading}
+                    isLoadingMore={isMoreHistoryLoading}
+                    onLoadMore={handleLoadMoreHistory}
                     onUseForDecryption={handleUseForDecryption}
                 />
             </main>

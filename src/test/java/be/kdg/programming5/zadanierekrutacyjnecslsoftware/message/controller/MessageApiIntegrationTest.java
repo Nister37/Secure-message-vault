@@ -66,7 +66,8 @@ class MessageApiIntegrationTest {
 
         mockMvc.perform(get("/api/messages").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.messages[0].message").value(encryptedMessage));
+                .andExpect(jsonPath("$.messages[0].message").value(encryptedMessage))
+                .andExpect(jsonPath("$.hasMore").value(false));
 
         mockMvc.perform(post("/api/messages/decrypt")
                         .session(session)

@@ -6,7 +6,9 @@ import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.Mess
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.persistence.EncryptedMessageRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.SliceImpl;
 
 import java.util.List;
 import java.util.UUID;
@@ -47,17 +49,17 @@ class MessageServiceTest {
     }
 
     @Test
-    void limitsHistoryToTwentyLatestMessages() {
+    void loadsHistoryInPagesOfTen() {
         when(messageRepository.findByOwnerIdOrderByCreatedAtDescIdDesc(
                 any(UUID.class),
                 any(Pageable.class)
-        )).thenReturn(List.of());
+        )).thenReturn(new SliceImpl<>(List.of()));
 
-        messageService.history(OWNER_ID);
+        messageService.history(OWNER_ID, 2);
 
         verify(messageRepository).findByOwnerIdOrderByCreatedAtDescIdDesc(
                 OWNER_ID,
-                Pageable.ofSize(20)
+                PageRequest.of(2, 10)
         );
     }
 }
