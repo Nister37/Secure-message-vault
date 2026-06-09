@@ -1,15 +1,20 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller;
 
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.CurrentUserProvider;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.MessageService;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.StoredMessage;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.DecryptMessageRequest;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.EncryptMessageRequest;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.web.GlobalExceptionHandler;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.MessageCryptoException;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security.AuthenticatedUserPrincipal;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -30,6 +35,8 @@ import static org.mockito.Mockito.mock;
 class MessageControllerTest {
 
     private static final UUID OWNER_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
+    private static final AuthenticatedUserPrincipal USER =
+            new AuthenticatedUserPrincipal(OWNER_ID, "pawel", "encoded-password");
 
     private MockMvc mockMvc;
     private MessageService messageService;
@@ -37,11 +44,24 @@ class MessageControllerTest {
     @BeforeEach
     void setUp() {
         messageService = mock(MessageService.class);
-        CurrentUserProvider currentUserProvider = () -> OWNER_ID;
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(new UsernamePasswordAuthenticationToken(
+                USER,
+                null,
+                USER.getAuthorities()
+        ));
+        SecurityContextHolder.setContext(context);
+
         mockMvc = MockMvcBuilders
-                .standaloneSetup(new MessageController(messageService, currentUserProvider))
+                .standaloneSetup(new MessageController(messageService))
+                .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
+    }
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
     }
 
     @Test

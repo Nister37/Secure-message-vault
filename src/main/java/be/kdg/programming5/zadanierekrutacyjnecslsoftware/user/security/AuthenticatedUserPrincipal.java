@@ -2,7 +2,6 @@ package be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security;
 
 import org.jspecify.annotations.NullMarked;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
@@ -12,9 +11,6 @@ import java.util.UUID;
 
 @NullMarked
 public final class AuthenticatedUserPrincipal implements UserDetails {
-    private static final List<GrantedAuthority> AUTHORITIES =
-            List.of(new SimpleGrantedAuthority("ROLE_USER"));
-
     private final UUID id;
     private final String username;
     private final String encodedPassword;
@@ -31,7 +27,7 @@ public final class AuthenticatedUserPrincipal implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return AUTHORITIES;
+        return List.of();
     }
 
     @Override
