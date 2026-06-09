@@ -1,4 +1,4 @@
-import { animate } from "animejs";
+import { animate } from "animejs/animation";
 import { useEffect, useRef } from "react";
 
 export function LoadingButton({

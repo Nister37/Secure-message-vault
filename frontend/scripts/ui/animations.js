@@ -1,4 +1,4 @@
-import { animate } from "animejs";
+import { animate } from "animejs/animation";
 
 function prefersReducedMotion() {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
