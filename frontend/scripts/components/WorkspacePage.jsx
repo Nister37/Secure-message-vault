@@ -1,4 +1,10 @@
-import { useEffect, useReducer, useState } from "react";
+import {
+    useEffect,
+    useLayoutEffect,
+    useReducer,
+    useRef,
+    useState,
+} from "react";
 
 import { logout } from "../api/authApi.js";
 import {
@@ -18,7 +24,12 @@ import {
 } from "../state/workspaceReducer.js";
 import { copyText } from "../utils/clipboard.js";
 import { errorMessage } from "../ui/feedback.js";
+import {
+    animateWorkspaceEntrance,
+    navigateWithTransition,
+} from "../ui/animations.js";
 import { HistoryList } from "./HistoryList.jsx";
+import { LoadingButton } from "./LoadingButton.jsx";
 import { MessageForm } from "./MessageForm.jsx";
 import { ModeTabs } from "./ModeTabs.jsx";
 import { ResultCard } from "./ResultCard.jsx";
@@ -26,6 +37,9 @@ import { ResultCard } from "./ResultCard.jsx";
 const EMPTY_FEEDBACK = { message: "", type: "error" };
 
 export function WorkspacePage() {
+    const historyCardRef = useRef(null);
+    const operationCardRef = useRef(null);
+    const resultCardRef = useRef(null);
     const [state, dispatch] = useReducer(
         workspaceReducer,
         initialWorkspaceState,
@@ -34,6 +48,7 @@ export function WorkspacePage() {
     const [history, setHistory] = useState([]);
     const [isHistoryLoading, setIsHistoryLoading] = useState(true);
     const [isReady, setIsReady] = useState(false);
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const activeMode = state.activeMode;
     const activeState = state.modes[activeMode];
@@ -72,6 +87,18 @@ export function WorkspacePage() {
             }
         });
     }, []);
+
+    useLayoutEffect(() => {
+        if (!isReady) {
+            return;
+        }
+
+        animateWorkspaceEntrance({
+            operation: operationCardRef.current,
+            result: resultCardRef.current,
+            history: historyCardRef.current,
+        });
+    }, [isReady]);
 
     if (!isReady) {
         return null;
@@ -151,11 +178,13 @@ export function WorkspacePage() {
     }
 
     async function handleLogout() {
+        setIsLoggingOut(true);
+
         try {
             await logout();
         } finally {
             clearSession();
-            window.location.replace("login.html");
+            await navigateWithTransition("login.html", { replace: true });
         }
     }
 
@@ -170,13 +199,15 @@ export function WorkspacePage() {
                             Signed in as{" "}
                             <strong>{getRememberedUsername() ?? "authenticated user"}</strong>
                         </span>
-                        <button
+                        <LoadingButton
                             className="button button-secondary button-small"
                             type="button"
+                            loading={isLoggingOut}
+                            loadingLabel="Logging out..."
                             onClick={handleLogout}
                         >
                             Log out
-                        </button>
+                        </LoadingButton>
                     </nav>
                 </div>
             </header>
@@ -192,7 +223,11 @@ export function WorkspacePage() {
                 </section>
 
                 <div className="workspace-grid">
-                    <section className="card operation-card" aria-labelledby="operation-title">
+                    <section
+                        ref={operationCardRef}
+                        className="card operation-card"
+                        aria-labelledby="operation-title"
+                    >
                         <ModeTabs
                             activeMode={activeMode}
                             disabled={isSubmitting}
@@ -210,6 +245,7 @@ export function WorkspacePage() {
                     </section>
 
                     <ResultCard
+                        cardRef={resultCardRef}
                         mode={activeMode}
                         result={activeState.result}
                         onCopy={handleCopy}
@@ -217,6 +253,7 @@ export function WorkspacePage() {
                 </div>
 
                 <HistoryList
+                    sectionRef={historyCardRef}
                     messages={history}
                     isLoading={isHistoryLoading}
                     onUseForDecryption={handleUseForDecryption}

@@ -1,8 +1,17 @@
 import { formatDateTime } from "../utils/formatDateTime.js";
 
-export function HistoryList({ messages, isLoading, onUseForDecryption }) {
+export function HistoryList({
+    sectionRef,
+    messages,
+    isLoading,
+    onUseForDecryption,
+}) {
     return (
-        <section className="card history-card" aria-labelledby="history-title">
+        <section
+            ref={sectionRef}
+            className="card history-card"
+            aria-labelledby="history-title"
+        >
             <div className="card-content">
                 <div className="section-heading history-heading">
                     <div>

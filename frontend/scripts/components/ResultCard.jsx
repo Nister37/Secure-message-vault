@@ -1,11 +1,15 @@
 import { CopyIcon } from "./Icons.jsx";
 
-export function ResultCard({ mode, result, onCopy }) {
+export function ResultCard({ cardRef, mode, result, onCopy }) {
     const title = mode === "encrypt" ? "Encrypted message" : "Decrypted message";
     const resultType = mode === "encrypt" ? "encrypted" : "decrypted";
 
     return (
-        <aside className="card result-card" aria-labelledby="result-title">
+        <aside
+            ref={cardRef}
+            className="card result-card"
+            aria-labelledby="result-title"
+        >
             <div className="card-content">
                 <p className="eyebrow">Result</p>
                 <h2 id="result-title">{title}</h2>
