@@ -52,16 +52,27 @@ h2 { margin-bottom: 8px; font-size: 1.5rem; line-height: 1.2; }
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
+    transition:
+        filter 80ms ease,
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
 }
 
 .button-primary { color: #fff; background: var(--primary); }
 .button-primary:hover { background: var(--primary-dark); }
 .button-secondary { background: #fff; border-color: var(--border); }
 .button-ghost { color: var(--primary); background: transparent; border-color: var(--border); }
+.button-copied {
+    color: #667085;
+    border-color: #98a2b3;
+    border-style: dashed;
+}
 .button-small { min-height: 36px; padding: 6px 12px; font-size: .875rem; }
 .button-full { width: 100%; }
 .button:disabled { color: #98a2b3; background: #eef1f5; cursor: not-allowed; }
 .button-loading { opacity: .68; }
+button:active:not(:disabled) { filter: brightness(.86); }
 .button-icon {
     width: 20px;
     height: 20px;

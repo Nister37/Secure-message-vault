@@ -193,8 +193,10 @@ export function WorkspacePage() {
         try {
             await copyText(activeState.result);
             setFeedback({ message: "Result copied.", type: "success" });
+            return true;
         } catch {
             setFeedback({ message: "Unable to copy the result.", type: "error" });
+            return false;
         }
     }
 
