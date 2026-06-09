@@ -1,4 +1,4 @@
-package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.persistence;
+package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,7 +15,7 @@ import java.util.UUID;
 @Table(name = "encrypted_messages")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class EncryptedMessageEntity {
+public class EncryptedMessage {
     @Id
     private UUID id;
 
@@ -28,11 +28,10 @@ public class EncryptedMessageEntity {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
-    public EncryptedMessageEntity(UUID ownerId, String encryptedMessage) {
+    public EncryptedMessage(UUID ownerId, String encryptedMessage) {
         this.id = UUID.randomUUID();
         this.ownerId = ownerId;
         this.encryptedMessage = encryptedMessage;
         this.createdAt = Instant.now();
     }
-
 }

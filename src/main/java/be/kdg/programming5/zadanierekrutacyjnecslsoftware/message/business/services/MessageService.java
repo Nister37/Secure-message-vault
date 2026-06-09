@@ -1,7 +1,8 @@
-package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business;
+package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.services;
 
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.crypto.MessageCipher;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.domain.EncryptedMessage;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.MessageCryptoException;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.persistence.EncryptedMessageEntity;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.persistence.EncryptedMessageRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -20,13 +21,11 @@ public class MessageService {
     private final EncryptedMessageRepository messageRepository;
 
     @Transactional
-    public StoredMessage encrypt(UUID ownerId, String plaintext) {
-        EncryptedMessageEntity savedMessage = messageRepository.save(new EncryptedMessageEntity(
+    public EncryptedMessage encrypt(UUID ownerId, String plaintext) {
+        return messageRepository.save(new EncryptedMessage(
                 ownerId,
                 messageCipher.encrypt(plaintext)
         ));
-
-        return toStoredMessage(savedMessage);
     }
 
     @Transactional(readOnly = true)
@@ -39,21 +38,10 @@ public class MessageService {
     }
 
     @Transactional(readOnly = true)
-    public List<StoredMessage> history(UUID ownerId) {
+    public List<EncryptedMessage> history(UUID ownerId) {
         return messageRepository.findByOwnerIdOrderByCreatedAtDescIdDesc(
                         ownerId,
                         PageRequest.of(0, HISTORY_LIMIT)
-                )
-                .stream()
-                .map(this::toStoredMessage)
-                .toList();
-    }
-
-    private StoredMessage toStoredMessage(EncryptedMessageEntity message) {
-        return new StoredMessage(
-                message.getId(),
-                message.getEncryptedMessage(),
-                message.getCreatedAt()
-        );
+                );
     }
 }

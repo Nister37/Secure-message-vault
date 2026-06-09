@@ -2,5 +2,4 @@ package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dt
 
 import java.util.List;
 
-public record MessageHistoryResponse(List<MessageHistoryItemResponse> messages) {
-}
+public record MessageHistoryResponse(List<MessageHistoryItemResponse> messages) {}

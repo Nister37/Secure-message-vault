@@ -1,5 +1,7 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business;
 
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.services.MessageService;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.crypto.MessageCipher;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.MessageCryptoException;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.persistence.EncryptedMessageRepository;
 import org.junit.jupiter.api.BeforeEach;

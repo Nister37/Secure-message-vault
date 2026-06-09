@@ -1,4 +1,4 @@
-package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business;
+package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.crypto;
 
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.MessageCryptoException;
 import javax.crypto.Cipher;

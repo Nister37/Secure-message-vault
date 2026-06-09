@@ -128,7 +128,7 @@ class MessageApiIntegrationTest {
     }
 
     @Test
-    void doesNotDecryptAnotherUsersStoredMessage() throws Exception {
+    void doesNotDecryptAnotherUsersMessage() throws Exception {
         MockHttpSession ownerSession = login("pawel", "password123");
         MockHttpSession otherSession = login("tomasz", "password123");
 

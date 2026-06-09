@@ -1,6 +1,6 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.console;
 
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.MessageCipher;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.crypto.MessageCipher;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.MessageCryptoException;
 
 import java.io.InputStream;

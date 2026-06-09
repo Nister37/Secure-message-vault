@@ -1,7 +1,7 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.config;
 
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.AesGcmMessageCipher;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.MessageCipher;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.crypto.AesGcmMessageCipher;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.crypto.MessageCipher;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.CryptoConfigurationException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

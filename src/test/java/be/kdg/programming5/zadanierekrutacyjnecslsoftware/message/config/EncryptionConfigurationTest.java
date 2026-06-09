@@ -1,6 +1,6 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.config;
 
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.MessageCipher;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.crypto.MessageCipher;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.CryptoConfigurationException;
 import org.junit.jupiter.api.Test;
 

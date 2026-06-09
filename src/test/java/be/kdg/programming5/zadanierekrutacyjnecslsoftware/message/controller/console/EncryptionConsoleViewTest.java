@@ -1,7 +1,7 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.console;
 
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.AesGcmMessageCipher;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.MessageCipher;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.crypto.AesGcmMessageCipher;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.crypto.MessageCipher;
 import org.junit.jupiter.api.Test;
 
 import javax.crypto.spec.SecretKeySpec;

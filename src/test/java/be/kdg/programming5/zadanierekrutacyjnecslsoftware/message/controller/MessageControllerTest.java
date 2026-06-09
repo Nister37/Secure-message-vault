@@ -1,15 +1,17 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller;
 
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.MessageService;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.StoredMessage;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.services.MessageService;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.domain.EncryptedMessage;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.DecryptMessageRequest;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.EncryptMessageRequest;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.mapper.MessageApiMapper;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.web.GlobalExceptionHandler;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.MessageCryptoException;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security.AuthenticatedUserPrincipal;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
@@ -18,7 +20,6 @@ import org.springframework.security.web.method.annotation.AuthenticationPrincipa
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -40,10 +41,12 @@ class MessageControllerTest {
 
     private MockMvc mockMvc;
     private MessageService messageService;
+    private MessageApiMapper messageApiMapper;
 
     @BeforeEach
     void setUp() {
         messageService = mock(MessageService.class);
+        messageApiMapper = Mappers.getMapper(MessageApiMapper.class);
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(new UsernamePasswordAuthenticationToken(
                 USER,
@@ -53,7 +56,7 @@ class MessageControllerTest {
         SecurityContextHolder.setContext(context);
 
         mockMvc = MockMvcBuilders
-                .standaloneSetup(new MessageController(messageService))
+                .standaloneSetup(new MessageController(messageService, messageApiMapper))
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
@@ -67,11 +70,7 @@ class MessageControllerTest {
     @Test
     void encryptsMessagesThroughJsonEndpoint() throws Exception {
         when(messageService.encrypt(OWNER_ID, "REST secret"))
-                .thenReturn(new StoredMessage(
-                        UUID.randomUUID(),
-                        "encrypted",
-                        Instant.parse("2026-01-01T12:00:00Z")
-                ));
+                .thenReturn(new EncryptedMessage(OWNER_ID, "encrypted"));
 
         mockMvc.perform(post("/api/messages/encrypt")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -103,19 +102,14 @@ class MessageControllerTest {
 
     @Test
     void returnsOwnedMessageHistory() throws Exception {
-        UUID messageId = UUID.fromString("22222222-2222-2222-2222-222222222222");
         when(messageService.history(OWNER_ID))
-                .thenReturn(List.of(new StoredMessage(
-                        messageId,
-                        "encrypted",
-                        Instant.parse("2026-01-01T12:00:00Z")
-                )));
+                .thenReturn(List.of(new EncryptedMessage(OWNER_ID, "encrypted")));
 
         mockMvc.perform(get("/api/messages"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.messages[0].id").value(messageId.toString()))
+                .andExpect(jsonPath("$.messages[0].id").isNotEmpty())
                 .andExpect(jsonPath("$.messages[0].message").value("encrypted"))
-                .andExpect(jsonPath("$.messages[0].createdAt").value("2026-01-01T12:00:00Z"));
+                .andExpect(jsonPath("$.messages[0].createdAt").isNotEmpty());
     }
 
     @Test

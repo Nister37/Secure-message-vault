@@ -1,12 +1,12 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller;
 
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.MessageService;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.StoredMessage;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.services.MessageService;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.domain.EncryptedMessage;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.DecryptMessageRequest;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.EncryptMessageRequest;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.MessageHistoryItemResponse;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.MessageHistoryResponse;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.MessageResponse;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.mapper.MessageApiMapper;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.InvalidEncryptedMessageException;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.MessageCryptoException;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security.AuthenticatedUserPrincipal;
@@ -25,14 +25,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class MessageController {
     private final MessageService messageService;
+    private final MessageApiMapper messageApiMapper;
 
     @PostMapping(path = "/encrypt", consumes = MediaType.APPLICATION_JSON_VALUE)
     public MessageResponse encrypt(
             @AuthenticationPrincipal AuthenticatedUserPrincipal user,
             @Valid @RequestBody EncryptMessageRequest request
     ) {
-        StoredMessage encryptedMessage = messageService.encrypt(user.id(), request.message());
-        return new MessageResponse(encryptedMessage.message());
+        EncryptedMessage encryptedMessage = messageService.encrypt(user.id(), request.message());
+        return messageApiMapper.toMessageResponse(encryptedMessage);
     }
 
     @PostMapping(path = "/decrypt", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -49,9 +50,8 @@ public class MessageController {
 
     @GetMapping
     public MessageHistoryResponse history(@AuthenticationPrincipal AuthenticatedUserPrincipal user) {
-        return new MessageHistoryResponse(messageService.history(user.id())
-                .stream()
-                .map(MessageHistoryItemResponse::from)
-                .toList());
+        return new MessageHistoryResponse(messageApiMapper.toHistoryItemResponses(
+                messageService.history(user.id())
+        ));
     }
 }
