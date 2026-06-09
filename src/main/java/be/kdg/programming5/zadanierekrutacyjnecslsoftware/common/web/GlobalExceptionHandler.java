@@ -1,7 +1,7 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.web;
 
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.InvalidEncryptedMessageException;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security.TooManyLoginAttemptsException;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.exceptions.TooManyLoginAttemptsException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;

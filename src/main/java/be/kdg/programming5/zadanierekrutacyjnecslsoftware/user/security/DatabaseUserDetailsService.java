@@ -20,7 +20,7 @@ public class DatabaseUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) {
         return userRepository.findByUsername(normalizeUsername(username))
-                .map(user -> new AuthenticatedUser(
+                .map(user -> new AuthenticatedUserPrincipal(
                         user.getId(),
                         user.getUsername(),
                         user.getPasswordHash()

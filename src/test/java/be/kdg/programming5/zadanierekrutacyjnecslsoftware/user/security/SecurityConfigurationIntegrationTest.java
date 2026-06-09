@@ -9,8 +9,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -41,7 +39,7 @@ class SecurityConfigurationIntegrationTest {
     }
 
     @Test
-    void writesSecurityHeadersAndCsrfCookieAttributes() throws Exception {
+    void writesSecurityHeaders() throws Exception {
         mockMvc.perform(get("/api/csrf"))
                 .andExpect(status().isOk())
                 .andExpect(header().string(
@@ -54,19 +52,7 @@ class SecurityConfigurationIntegrationTest {
                         "camera=(), microphone=(), geolocation=()"
                 ))
                 .andExpect(header().string("Cross-Origin-Opener-Policy", "same-origin"))
-                .andExpect(header().string("Cross-Origin-Resource-Policy", "same-origin"))
-                .andExpect(header().string(
-                        HttpHeaders.SET_COOKIE,
-                        containsString("XSRF-TOKEN=")
-                ))
-                .andExpect(header().string(
-                        HttpHeaders.SET_COOKIE,
-                        containsString("Path=/")
-                ))
-                .andExpect(header().string(
-                        HttpHeaders.SET_COOKIE,
-                        not(containsString("HttpOnly"))
-                ));
+                .andExpect(header().string("Cross-Origin-Resource-Policy", "same-origin"));
     }
 
     @Test

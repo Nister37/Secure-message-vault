@@ -12,7 +12,7 @@ public class SecurityCurrentUserProvider implements CurrentUserProvider {
     @Override
     public UUID currentUserId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !(authentication.getPrincipal() instanceof AuthenticatedUser user)) {
+        if (authentication == null || !(authentication.getPrincipal() instanceof AuthenticatedUserPrincipal user)) {
             throw new IllegalStateException("No authenticated user is available");
         }
         return user.id();

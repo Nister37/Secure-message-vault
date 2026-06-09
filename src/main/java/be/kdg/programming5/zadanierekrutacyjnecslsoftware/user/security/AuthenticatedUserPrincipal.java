@@ -7,13 +7,27 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @NullMarked
-public record AuthenticatedUser(UUID id, String username, String encodedPassword)
-        implements UserDetails {
+public final class AuthenticatedUserPrincipal implements UserDetails {
     private static final List<GrantedAuthority> AUTHORITIES =
             List.of(new SimpleGrantedAuthority("ROLE_USER"));
+
+    private final UUID id;
+    private final String username;
+    private final String encodedPassword;
+
+    public AuthenticatedUserPrincipal(UUID id, String username, String encodedPassword) {
+        this.id = Objects.requireNonNull(id);
+        this.username = Objects.requireNonNull(username);
+        this.encodedPassword = Objects.requireNonNull(encodedPassword);
+    }
+
+    public UUID id() {
+        return id;
+    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -28,5 +42,13 @@ public record AuthenticatedUser(UUID id, String username, String encodedPassword
     @Override
     public String getUsername() {
         return username;
+    }
+
+    @Override
+    public String toString() {
+        return "AuthenticatedUserPrincipal{" +
+                "id=" + id +
+                ", username='" + username + '\'' +
+                '}';
     }
 }
