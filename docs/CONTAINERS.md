@@ -69,4 +69,5 @@ distroless Java runtime as a non-root user.
 The frontend image contains Node.js, npm dependencies, React, and Vite. It is
 intended for local development rather than production deployment. Vite serves
 the source files with live reload and forwards `/api` requests to the `app`
-service, so browser requests remain same-origin.
+service, so browser requests remain same-origin. There is no nginx container
+because this project currently has no production frontend runtime.

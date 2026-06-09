@@ -5,6 +5,10 @@ workflow dispatches. The workflow is defined in `.github/workflows/ci.yml`.
 There is currently no continuous deployment: the workflow does not deploy the
 application or push images to a registry.
 
+Jenkins is not part of this project anymore. Qodana is also not wired into CI;
+local `qodana.yaml` files are ignored unless the project intentionally adds that
+tool later.
+
 ## Jobs
 
 | Job | Purpose |

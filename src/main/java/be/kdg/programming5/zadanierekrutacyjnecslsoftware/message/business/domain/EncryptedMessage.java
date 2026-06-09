@@ -11,6 +11,14 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * Stored encrypted message owned by one authenticated user.
+ *
+ * <p>This class is both the small domain object used by the message use cases
+ * and the JPA mapping for the {@code encrypted_messages} table. Keeping those
+ * roles together is intentional here because the model has no behavior that
+ * would justify a separate persistence copy.</p>
+ */
 @Entity
 @Table(name = "encrypted_messages")
 @Getter

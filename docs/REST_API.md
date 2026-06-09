@@ -16,6 +16,7 @@ Setup instructions are in [SETUP.md](../SETUP.md). Manual API checks are in
 
 | Method | Path | Authentication | Purpose |
 | --- | --- | --- | --- |
+| `GET` | `/api/csrf` | Public | Return the CSRF header name and token for unsafe requests. |
 | `POST` | `/api/auth/login` | Public | Start a session with seeded credentials. |
 | `POST` | `/api/auth/logout` | Required | End the current session. |
 | `POST` | `/api/messages/encrypt` | Required | Encrypt and store a message for the current user. |
@@ -25,12 +26,38 @@ Setup instructions are in [SETUP.md](../SETUP.md). Manual API checks are in
 All request and response bodies use `application/json`, except logout, which
 returns `204 No Content`.
 
+## CSRF
+
+CSRF protection is enabled for unsafe HTTP methods such as `POST`. Public
+login means no existing authenticated session is required; it does not mean the
+login request is CSRF-exempt.
+
+Manual clients must first call:
+
+```http
+GET /api/csrf
+Accept: application/json
+```
+
+Response body:
+
+```json
+{
+  "headerName": "X-XSRF-TOKEN",
+  "token": "csrf-token-value"
+}
+```
+
+Send the returned token in the named header on every unsafe request, together
+with the cookies from the same client session.
+
 ## Login
 
 ```http
 POST /api/auth/login
 Content-Type: application/json
 Accept: application/json
+X-XSRF-TOKEN: csrf-token-value
 ```
 
 Request body:
@@ -60,6 +87,7 @@ POST /api/messages/encrypt
 Content-Type: application/json
 Accept: application/json
 Cookie: JSESSIONID=...
+X-XSRF-TOKEN: csrf-token-value
 ```
 
 Request body:
@@ -93,6 +121,7 @@ POST /api/messages/decrypt
 Content-Type: application/json
 Accept: application/json
 Cookie: JSESSIONID=...
+X-XSRF-TOKEN: csrf-token-value
 ```
 
 Request body:
@@ -166,6 +195,7 @@ For non-validation errors, `fieldErrors` is empty.
 | `400` | `MALFORMED_REQUEST` | The request body is not valid JSON. |
 | `401` | `UNAUTHORIZED` | A protected endpoint is called without a valid session. |
 | `401` | `INVALID_CREDENTIALS` | Login username or password is wrong. |
+| `403` | `FORBIDDEN` | CSRF token is missing/invalid, or an authenticated request is denied. |
 | `415` | Spring default response | The request does not use `Content-Type: application/json`. |
 | `406` | Spring default response | The client requests a response type other than JSON. |
 | `422` | `DECRYPTION_FAILED` | The encrypted message is invalid, modified, uses another key, or does not belong to the current user. |

@@ -91,7 +91,7 @@ input, textarea {
 textarea { min-height: 200px; resize: vertical; }
 input:focus, textarea:focus { border-color: var(--primary); }
 input::placeholder, textarea::placeholder { color: #98a2b3; }
-.field-help, .form-hint { margin-bottom: 0; font-size: .84rem; }
+.field-help { margin-bottom: 0; font-size: .84rem; }
 .feedback {
     margin: 0;
     padding: 10px 12px;
@@ -102,15 +102,6 @@ input::placeholder, textarea::placeholder { color: #98a2b3; }
     font-size: .9rem;
 }
 .feedback-success { color: #12623f; background: #edf9f3; border-color: #bde7d2; }
-
-.form-hint {
-    margin-top: 22px;
-    padding: 12px;
-    color: var(--muted);
-    background: var(--muted-surface);
-    border-radius: 8px;
-    text-align: center;
-}
 
 /* Login */
 .auth-page {

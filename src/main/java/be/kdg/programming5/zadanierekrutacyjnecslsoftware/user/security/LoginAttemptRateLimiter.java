@@ -9,6 +9,13 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Small in-memory guard against repeated failed login attempts.
+ *
+ * <p>The limiter is intentionally local to this application process and keyed
+ * by normalized username plus remote address. It is enough for the local
+ * recruitment task, but it is not a distributed rate limiter.</p>
+ */
 @Service
 @Slf4j
 public class LoginAttemptRateLimiter {

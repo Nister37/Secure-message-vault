@@ -29,6 +29,14 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * HTTP security setup for the browser-facing API.
+ *
+ * <p>The app uses server-side sessions, CSRF protection for unsafe requests,
+ * and a narrow CORS allowlist for the local Vite frontend. CORS decides which
+ * browser origins may call the API; CSRF proves that an unsafe request was made
+ * by a page that first obtained this app's token.</p>
+ */
 @Configuration
 public class SecurityConfiguration {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();

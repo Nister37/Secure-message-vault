@@ -9,6 +9,12 @@ import org.mapstruct.MappingConstants;
 
 import java.util.List;
 
+/**
+ * Maps the internal message model to API response DTOs.
+ *
+ * <p>The mapper deliberately exposes the encrypted text and creation time, but
+ * not the owner id used internally for authorization.</p>
+ */
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface MessageApiMapper {
 

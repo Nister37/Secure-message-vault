@@ -214,13 +214,15 @@ the key, IV, tag, or ciphertext was wrong.
 ## Authorization
 
 Encryption does not establish ownership. Database access must include the
-authenticated owner in the query:
+authenticated owner in the query. The current service does this in two places:
 
 ```java
-findByIdAndOwnerId(messageId, authenticatedUserId)
+existsByOwnerIdAndEncryptedMessage(ownerId, encryptedMessage)
+findByOwnerIdOrderByCreatedAtDescIdDesc(ownerId, pageable)
 ```
 
-Messages must not be fetched by ID and authorized only after decryption.
+Decryption checks ownership before calling the cipher. History is also filtered
+by owner id, so one user cannot list or decrypt another user's stored values.
 
 ## Interactive console
 

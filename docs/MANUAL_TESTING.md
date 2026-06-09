@@ -14,14 +14,27 @@ application is running on `http://localhost:8080`.
 | Decrypt own message | original plaintext |
 | Other user history | does not include first user's messages |
 | Other user decrypt | `422 DECRYPTION_FAILED` |
+| Unsafe request without CSRF token | `403 FORBIDDEN` |
 | Logout | `204 No Content` |
 | Old session after logout | `401 UNAUTHORIZED` |
 
 ## PowerShell
 
-PowerShell session handling is the key detail. Login stores the returned
-`JSESSIONID` cookie with `-SessionVariable session`. Every protected request
-must pass that same cookie with `-WebSession $session`.
+PowerShell session handling is the key detail. Fetch the CSRF token first; that
+creates the cookie jar used by later login and message requests.
+
+```powershell
+$csrf = Invoke-RestMethod `
+    -Method Get `
+    -Uri "http://localhost:8080/api/csrf" `
+    -SessionVariable session
+
+$csrfHeaders = @{ ($csrf.headerName) = $csrf.token }
+```
+
+Every unsafe request (`POST`, `PUT`, `PATCH`, `DELETE`) must send
+`-Headers $csrfHeaders`. Every protected request must pass the same cookie jar
+with `-WebSession $session`.
 
 ### 1. Reject Unauthenticated Access
 
@@ -49,7 +62,8 @@ $loginResponse = Invoke-WebRequest `
     -Method Post `
     -Uri "http://localhost:8080/api/auth/login" `
     -ContentType "application/json" `
-    -SessionVariable session `
+    -Headers $csrfHeaders `
+    -WebSession $session `
     -Body '{"username":"pawel","password":"password123"}'
 
 $loginResponse.StatusCode
@@ -72,6 +86,7 @@ $encrypted = Invoke-RestMethod `
     -Method Post `
     -Uri "http://localhost:8080/api/messages/encrypt" `
     -ContentType "application/json" `
+    -Headers $csrfHeaders `
     -WebSession $session `
     -Body '{"message":"REST example"}'
 
@@ -98,6 +113,7 @@ $decrypted = Invoke-RestMethod `
     -Method Post `
     -Uri "http://localhost:8080/api/messages/decrypt" `
     -ContentType "application/json" `
+    -Headers $csrfHeaders `
     -WebSession $session `
     -Body (@{ message = $encrypted.message } | ConvertTo-Json)
 
@@ -115,11 +131,19 @@ REST example
 Log in as Tomasz with a separate session:
 
 ```powershell
+$tomaszCsrf = Invoke-RestMethod `
+    -Method Get `
+    -Uri "http://localhost:8080/api/csrf" `
+    -SessionVariable tomaszSession
+
+$tomaszCsrfHeaders = @{ ($tomaszCsrf.headerName) = $tomaszCsrf.token }
+
 Invoke-WebRequest `
     -Method Post `
     -Uri "http://localhost:8080/api/auth/login" `
     -ContentType "application/json" `
-    -SessionVariable tomaszSession `
+    -Headers $tomaszCsrfHeaders `
+    -WebSession $tomaszSession `
     -Body '{"username":"tomasz","password":"password123"}'
 
 Invoke-RestMethod `
@@ -138,6 +162,7 @@ try {
         -Method Post `
         -Uri "http://localhost:8080/api/messages/decrypt" `
         -ContentType "application/json" `
+        -Headers $tomaszCsrfHeaders `
         -WebSession $tomaszSession `
         -Body (@{ message = $encrypted.message } | ConvertTo-Json)
 } catch {
@@ -158,6 +183,7 @@ Expected status:
 Invoke-WebRequest `
     -Method Post `
     -Uri "http://localhost:8080/api/auth/logout" `
+    -Headers $csrfHeaders `
     -WebSession $session
 ```
 
@@ -204,11 +230,19 @@ HTTP/1.1 401
 ### 2. Login And Store Cookies
 
 ```bash
+curl --silent --show-error \
+  --cookie-jar pawel-cookies.txt \
+  --cookie pawel-cookies.txt \
+  "http://localhost:8080/api/csrf" > pawel-csrf.json
+
+CSRF_TOKEN=$(python3 -c "import json; print(json.load(open('pawel-csrf.json'))['token'])")
+
 curl --request POST "http://localhost:8080/api/auth/login" \
   --cookie-jar pawel-cookies.txt \
   --cookie pawel-cookies.txt \
   --header "Content-Type: application/json" \
   --header "Accept: application/json" \
+  --header "X-XSRF-TOKEN: ${CSRF_TOKEN}" \
   --data '{"username":"pawel","password":"password123"}'
 ```
 
@@ -223,6 +257,7 @@ curl --request POST "http://localhost:8080/api/messages/encrypt" \
   --cookie pawel-cookies.txt \
   --header "Content-Type: application/json" \
   --header "Accept: application/json" \
+  --header "X-XSRF-TOKEN: ${CSRF_TOKEN}" \
   --data '{"message":"REST example"}'
 ```
 
@@ -243,6 +278,7 @@ curl --request POST "http://localhost:8080/api/messages/decrypt" \
   --cookie pawel-cookies.txt \
   --header "Content-Type: application/json" \
   --header "Accept: application/json" \
+  --header "X-XSRF-TOKEN: ${CSRF_TOKEN}" \
   --data '{"message":"<encrypted-message>"}'
 ```
 
@@ -259,11 +295,19 @@ Expected response:
 Log in as Tomasz with a separate cookie jar:
 
 ```bash
+curl --silent --show-error \
+  --cookie-jar tomasz-cookies.txt \
+  --cookie tomasz-cookies.txt \
+  "http://localhost:8080/api/csrf" > tomasz-csrf.json
+
+TOMASZ_CSRF_TOKEN=$(python3 -c "import json; print(json.load(open('tomasz-csrf.json'))['token'])")
+
 curl --request POST "http://localhost:8080/api/auth/login" \
   --cookie-jar tomasz-cookies.txt \
   --cookie tomasz-cookies.txt \
   --header "Content-Type: application/json" \
   --header "Accept: application/json" \
+  --header "X-XSRF-TOKEN: ${TOMASZ_CSRF_TOKEN}" \
   --data '{"username":"tomasz","password":"password123"}'
 
 curl --request GET "http://localhost:8080/api/messages" \
@@ -280,6 +324,7 @@ curl --include --request POST "http://localhost:8080/api/messages/decrypt" \
   --cookie tomasz-cookies.txt \
   --header "Content-Type: application/json" \
   --header "Accept: application/json" \
+  --header "X-XSRF-TOKEN: ${TOMASZ_CSRF_TOKEN}" \
   --data '{"message":"<encrypted-message>"}'
 ```
 
@@ -293,7 +338,8 @@ HTTP/1.1 422
 
 ```bash
 curl --request POST "http://localhost:8080/api/auth/logout" \
-  --cookie pawel-cookies.txt
+  --cookie pawel-cookies.txt \
+  --header "X-XSRF-TOKEN: ${CSRF_TOKEN}"
 ```
 
 After logout, Pawel's old cookie jar should no longer access protected endpoints:

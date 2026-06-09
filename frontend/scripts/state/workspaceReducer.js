@@ -5,7 +5,6 @@ export const MODES = {
         placeholder: "Enter the text you want to encrypt...",
         help: "Your original text is never stored in the database.",
         action: "Encrypt message",
-        resultTitle: "Encrypted message",
         maxLength: 10_000,
     },
     decrypt: {
@@ -14,7 +13,6 @@ export const MODES = {
         placeholder: "Paste an encrypted message...",
         help: "Only encrypted messages owned by your account can be decrypted.",
         action: "Decrypt message",
-        resultTitle: "Decrypted message",
         maxLength: 54_000,
     },
 };

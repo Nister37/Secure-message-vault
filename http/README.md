@@ -11,5 +11,6 @@ docker compose up -d --build --wait
 
 Run the CSRF token request before unsafe API requests (`POST`, `PUT`,
 `PATCH`, `DELETE`). IntelliJ keeps the `XSRF-TOKEN` and `JSESSIONID` cookies
-in its HTTP Client cookie jar.
+in its HTTP Client cookie jar. Use the token captured from `/api/csrf` with
+the same cookie jar; creating a fresh session means fetching a fresh token.
 

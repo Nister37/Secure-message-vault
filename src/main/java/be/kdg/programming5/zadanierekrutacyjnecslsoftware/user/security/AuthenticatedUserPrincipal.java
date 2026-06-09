@@ -11,6 +11,13 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 import java.util.UUID;
 
+/**
+ * Spring Security principal for the authenticated user.
+ *
+ * <p>This is not a domain user. It adapts the persisted user record to
+ * {@link UserDetails} and carries the database id needed by controllers to
+ * load only the current user's messages.</p>
+ */
 @NullMarked
 @RequiredArgsConstructor
 @ToString(onlyExplicitlyIncluded = true)

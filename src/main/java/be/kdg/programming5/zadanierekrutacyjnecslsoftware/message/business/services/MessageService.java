@@ -12,6 +12,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Message use-case service.
+ *
+ * <p>Encryption creates a new stored message for the current user. Decryption
+ * first checks that the encrypted value belongs to that same user, so a valid
+ * ciphertext copied from another account is rejected before decryption.</p>
+ */
 @Service
 @RequiredArgsConstructor
 public class MessageService {

@@ -124,6 +124,22 @@ Open `http://localhost:5173`. Vite serves the React frontend and proxies
 Set `VITE_API_PROXY_TARGET` before starting Vite when the backend uses another
 port.
 
+## Project Structure Notes
+
+The backend is a Spring Boot API. The frontend is a small React application
+served by Vite for local development.
+
+- `frontend/login.html` and `frontend/encryption.html` are the two Vite HTML
+  entry points. There is intentionally no `index.html`; `/` redirects to the
+  login page.
+- Vite runs on Node.js. It is used here for React development, local `/api`
+  proxying, and frontend builds. It is not a replacement for Node.js.
+- The frontend container also runs the Vite development server. No nginx
+  container is used because this project does not need a production frontend
+  deployment.
+- The backend keeps server-side sessions and CSRF enabled. The frontend calls
+  `/api/csrf` before unsafe API requests and sends the returned token header.
+
 ## Run Full App Stack
 
 Build and start PostgreSQL, the backend, and the Vite development server:
@@ -157,7 +173,7 @@ docker compose down
 PowerShell:
 
 ```powershell
-.\gradlew.bat test
+.\gradlew.bat test javadoc bootJar
 Push-Location frontend
 npm ci
 npm test
@@ -168,7 +184,7 @@ Pop-Location
 Linux:
 
 ```bash
-./gradlew test
+./gradlew test javadoc bootJar
 cd frontend && npm ci && npm test && npm run build
 ```
 

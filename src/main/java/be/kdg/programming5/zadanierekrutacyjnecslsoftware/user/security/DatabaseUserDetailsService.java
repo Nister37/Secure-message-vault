@@ -13,6 +13,13 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Loads seeded application users for Spring Security authentication.
+ *
+ * <p>Usernames are normalized in one place so login and lookup use the same
+ * lowercase, trimmed value. The app does not use role checks, so principals are
+ * created with an empty authority list.</p>
+ */
 @Service
 @NullMarked
 @RequiredArgsConstructor
