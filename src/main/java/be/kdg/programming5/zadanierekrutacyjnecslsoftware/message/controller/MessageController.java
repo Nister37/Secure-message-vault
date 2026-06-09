@@ -32,7 +32,7 @@ public class MessageController {
             @AuthenticationPrincipal AuthenticatedUserPrincipal user,
             @Valid @RequestBody EncryptMessageRequest request
     ) {
-        EncryptedMessage encryptedMessage = messageService.encrypt(user.id(), request.message());
+        EncryptedMessage encryptedMessage = messageService.encrypt(user.getId(), request.message());
         return messageApiMapper.toMessageResponse(encryptedMessage);
     }
 
@@ -42,7 +42,7 @@ public class MessageController {
             @Valid @RequestBody DecryptMessageRequest request
     ) {
         try {
-            return new MessageResponse(messageService.decrypt(user.id(), request.message()));
+            return new MessageResponse(messageService.decrypt(user.getId(), request.message()));
         } catch (MessageCryptoException exception) {
             throw new InvalidEncryptedMessageException(exception);
         }
@@ -51,7 +51,7 @@ public class MessageController {
     @GetMapping
     public MessageHistoryResponse history(@AuthenticationPrincipal AuthenticatedUserPrincipal user) {
         return new MessageHistoryResponse(messageApiMapper.toHistoryItemResponses(
-                messageService.history(user.id())
+                messageService.history(user.getId())
         ));
     }
 }

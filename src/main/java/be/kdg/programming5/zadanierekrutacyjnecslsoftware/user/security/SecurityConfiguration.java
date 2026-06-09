@@ -1,6 +1,6 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security;
 
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.web.ApiError;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.ApiError;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;

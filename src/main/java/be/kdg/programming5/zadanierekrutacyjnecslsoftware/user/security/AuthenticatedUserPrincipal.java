@@ -1,33 +1,38 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security;
 
+import lombok.Getter;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.ToString;
 import org.jspecify.annotations.NullMarked;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 @NullMarked
+@RequiredArgsConstructor
+@ToString(onlyExplicitlyIncluded = true)
 public final class AuthenticatedUserPrincipal implements UserDetails {
+    @Getter
+    @ToString.Include
+    @NonNull
     private final UUID id;
+
+    @ToString.Include
+    @NonNull
     private final String username;
+
+    @NonNull
     private final String encodedPassword;
 
-    public AuthenticatedUserPrincipal(UUID id, String username, String encodedPassword) {
-        this.id = Objects.requireNonNull(id);
-        this.username = Objects.requireNonNull(username);
-        this.encodedPassword = Objects.requireNonNull(encodedPassword);
-    }
-
-    public UUID id() {
-        return id;
-    }
+    @NonNull
+    private final Collection<? extends GrantedAuthority> authorities;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of();
+        return authorities;
     }
 
     @Override
@@ -38,13 +43,5 @@ public final class AuthenticatedUserPrincipal implements UserDetails {
     @Override
     public String getUsername() {
         return username;
-    }
-
-    @Override
-    public String toString() {
-        return "AuthenticatedUserPrincipal{" +
-                "id=" + id +
-                ", username='" + username + '\'' +
-                '}';
     }
 }

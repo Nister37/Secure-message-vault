@@ -5,7 +5,7 @@ import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.domai
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.DecryptMessageRequest;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.EncryptMessageRequest;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.mapper.MessageApiMapper;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.web.GlobalExceptionHandler;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.GlobalExceptionHandler;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.MessageCryptoException;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security.AuthenticatedUserPrincipal;
 import org.junit.jupiter.api.AfterEach;
@@ -37,7 +37,7 @@ class MessageControllerTest {
 
     private static final UUID OWNER_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
     private static final AuthenticatedUserPrincipal USER =
-            new AuthenticatedUserPrincipal(OWNER_ID, "pawel", "encoded-password");
+            new AuthenticatedUserPrincipal(OWNER_ID, "pawel", "encoded-password", List.of());
 
     private MockMvc mockMvc;
     private MessageService messageService;

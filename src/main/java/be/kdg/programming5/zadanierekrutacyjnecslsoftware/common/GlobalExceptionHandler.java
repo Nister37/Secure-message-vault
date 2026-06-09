@@ -1,4 +1,4 @@
-package be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.web;
+package be.kdg.programming5.zadanierekrutacyjnecslsoftware.common;
 
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.InvalidEncryptedMessageException;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.exceptions.TooManyLoginAttemptsException;

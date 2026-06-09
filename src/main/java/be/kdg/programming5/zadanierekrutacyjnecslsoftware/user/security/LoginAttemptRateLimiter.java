@@ -15,7 +15,6 @@ public class LoginAttemptRateLimiter {
     private static final int MAX_FAILED_ATTEMPTS = 5;
     private static final Duration LOCKOUT_WINDOW = Duration.ofMinutes(15);
     private static final int MAX_LOG_VALUE_LENGTH = 80;
-
     private final Map<String, LoginAttemptWindow> failedAttempts = new ConcurrentHashMap<>();
 
     public void ensureLoginAllowed(String username, String remoteAddress) {
@@ -89,6 +88,5 @@ public class LoginAttemptRateLimiter {
         return sanitized.substring(0, MAX_LOG_VALUE_LENGTH) + "...";
     }
 
-    private record LoginAttemptWindow(int failures, Instant expiresAt) {
-    }
+    private record LoginAttemptWindow(int failures, Instant expiresAt) {}
 }

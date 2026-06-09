@@ -1,4 +1,4 @@
-package be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.web;
+package be.kdg.programming5.zadanierekrutacyjnecslsoftware.common;
 
 import java.util.Map;
 

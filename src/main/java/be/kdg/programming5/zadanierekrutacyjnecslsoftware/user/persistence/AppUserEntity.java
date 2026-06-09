@@ -26,8 +26,4 @@ public class AppUserEntity {
     @Column(name = "password_hash", nullable = false, length = 100)
     @Getter
     private String passwordHash;
-
-    @Column(name = "created_at", nullable = false)
-    private Instant createdAt;
-
 }
