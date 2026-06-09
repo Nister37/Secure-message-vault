@@ -1,5 +1,6 @@
 import { FeedbackMessage } from "./FeedbackMessage.jsx";
 import { TrashIcon } from "./Icons.jsx";
+import { LoadingButton } from "./LoadingButton.jsx";
 
 export function MessageForm({
     config,
@@ -41,16 +42,18 @@ export function MessageForm({
                 <FeedbackMessage message={feedback.message} type={feedback.type} />
 
                 <div className="form-actions">
-                    <button
+                    <LoadingButton
                         className="button button-primary"
                         type="submit"
-                        disabled={isSubmitting}
+                        loading={isSubmitting}
+                        loadingLabel={config.loadingAction}
                     >
-                        {isSubmitting ? config.loadingAction : config.action}
-                    </button>
+                        {config.action}
+                    </LoadingButton>
                     <button
                         className="button button-ghost icon-button"
                         type="reset"
+                        disabled={isSubmitting}
                         aria-label="Clear message"
                         title="Clear message"
                     >

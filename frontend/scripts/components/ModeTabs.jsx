@@ -2,7 +2,12 @@ import { KeyIcon, LockIcon } from "./Icons.jsx";
 
 export function ModeTabs({ activeMode, disabled, onChange }) {
     return (
-        <div className="mode-tabs" role="tablist" aria-label="Message operation">
+        <div
+            className="mode-tabs"
+            role="tablist"
+            aria-label="Message operation"
+            data-active-mode={activeMode}
+        >
             <ModeTab
                 mode="encrypt"
                 label="Encrypt"

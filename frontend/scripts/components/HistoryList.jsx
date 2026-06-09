@@ -1,8 +1,23 @@
-import { formatDateTime } from "../utils/formatDateTime.js";
+import { useState } from "react";
 
-export function HistoryList({ messages, isLoading, onUseForDecryption }) {
+import { formatDateTime } from "../utils/formatDateTime.js";
+import { LoadingButton } from "./LoadingButton.jsx";
+
+export function HistoryList({
+    sectionRef,
+    hasMore,
+    messages,
+    isLoading,
+    isLoadingMore,
+    onLoadMore,
+    onUseForDecryption,
+}) {
     return (
-        <section className="card history-card" aria-labelledby="history-title">
+        <section
+            ref={sectionRef}
+            className="card history-card"
+            aria-labelledby="history-title"
+        >
             <div className="card-content">
                 <div className="section-heading history-heading">
                     <div>
@@ -23,6 +38,17 @@ export function HistoryList({ messages, isLoading, onUseForDecryption }) {
                         onUseForDecryption={onUseForDecryption}
                     />
                 </div>
+                {hasMore && (
+                    <LoadingButton
+                        className="button button-secondary history-load-more"
+                        type="button"
+                        loading={isLoadingMore}
+                        loadingLabel="Loading..."
+                        onClick={onLoadMore}
+                    >
+                        Load more
+                    </LoadingButton>
+                )}
             </div>
         </section>
     );
@@ -38,11 +64,34 @@ function HistoryContent({ isLoading, messages, onUseForDecryption }) {
     }
 
     return messages.map((message) => (
-        <article className="history-item" key={message.id}>
+        <HistoryItem
+            key={message.id}
+            message={message}
+            onUseForDecryption={onUseForDecryption}
+        />
+    ));
+}
+
+function HistoryItem({ message, onUseForDecryption }) {
+    const [isExpanded, setIsExpanded] = useState(false);
+    const previewTitle = isExpanded
+        ? "Collapse encrypted message"
+        : "Show full encrypted message";
+
+    return (
+        <article className="history-item">
             <div className="history-copy">
-                <p className="encrypted-preview" title={message.message}>
+                <button
+                    className={`encrypted-preview ${
+                        isExpanded ? "encrypted-preview-expanded" : ""
+                    }`}
+                    type="button"
+                    aria-expanded={isExpanded}
+                    title={previewTitle}
+                    onClick={() => setIsExpanded((expanded) => !expanded)}
+                >
                     {message.message}
-                </p>
+                </button>
                 <time dateTime={message.createdAt}>
                     {formatDateTime(message.createdAt)}
                 </time>
@@ -55,5 +104,5 @@ function HistoryContent({ isLoading, messages, onUseForDecryption }) {
                 Use for decryption
             </button>
         </article>
-    ));
+    );
 }

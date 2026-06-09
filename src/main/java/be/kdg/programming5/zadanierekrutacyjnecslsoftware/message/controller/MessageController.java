@@ -11,13 +11,16 @@ import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.Inva
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.MessageCryptoException;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security.AuthenticatedUserPrincipal;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Slice;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -49,9 +52,14 @@ public class MessageController {
     }
 
     @GetMapping
-    public MessageHistoryResponse history(@AuthenticationPrincipal AuthenticatedUserPrincipal user) {
-        return new MessageHistoryResponse(messageApiMapper.toHistoryItemResponses(
-                messageService.history(user.getId())
-        ));
+    public MessageHistoryResponse history(
+            @AuthenticationPrincipal AuthenticatedUserPrincipal user,
+            @RequestParam(defaultValue = "0") @Min(0) int page
+    ) {
+        Slice<EncryptedMessage> history = messageService.history(user.getId(), page);
+        return new MessageHistoryResponse(
+                messageApiMapper.toHistoryItemResponses(history.getContent()),
+                history.hasNext()
+        );
     }
 }

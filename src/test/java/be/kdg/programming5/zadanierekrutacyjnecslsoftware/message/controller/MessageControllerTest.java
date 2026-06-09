@@ -12,6 +12,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.SliceImpl;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
@@ -102,14 +104,21 @@ class MessageControllerTest {
 
     @Test
     void returnsOwnedMessageHistory() throws Exception {
-        when(messageService.history(OWNER_ID))
-                .thenReturn(List.of(new EncryptedMessage(OWNER_ID, "encrypted")));
+        when(messageService.history(OWNER_ID, 1))
+                .thenReturn(new SliceImpl<>(
+                        List.of(new EncryptedMessage(OWNER_ID, "encrypted")),
+                        PageRequest.of(1, 10),
+                        true
+                ));
 
-        mockMvc.perform(get("/api/messages"))
+        mockMvc.perform(get("/api/messages").param("page", "1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.messages[0].id").isNotEmpty())
                 .andExpect(jsonPath("$.messages[0].message").value("encrypted"))
-                .andExpect(jsonPath("$.messages[0].createdAt").isNotEmpty());
+                .andExpect(jsonPath("$.messages[0].createdAt").isNotEmpty())
+                .andExpect(jsonPath("$.hasMore").value(true));
+
+        verify(messageService).history(OWNER_ID, 1);
     }
 
     @Test

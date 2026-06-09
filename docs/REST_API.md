@@ -21,7 +21,7 @@ Setup instructions are in [SETUP.md](../SETUP.md). Manual API checks are in
 | `POST` | `/api/auth/logout` | Required | End the current session. |
 | `POST` | `/api/messages/encrypt` | Required | Encrypt and store a message for the current user. |
 | `POST` | `/api/messages/decrypt` | Required | Decrypt one of the current user's stored messages. |
-| `GET` | `/api/messages` | Required | Return the current user's latest stored encrypted messages. |
+| `GET` | `/api/messages?page=0` | Required | Return the current user's stored encrypted messages in pages of 10. |
 
 All request and response bodies use `application/json`, except logout, which
 returns `204 No Content`.
@@ -151,7 +151,7 @@ Restrictions:
 ## Message History
 
 ```http
-GET /api/messages
+GET /api/messages?page=0
 Accept: application/json
 Cookie: JSESSIONID=...
 ```
@@ -166,11 +166,13 @@ Response body:
       "message": "Base64 encrypted message",
       "createdAt": "2026-06-08T12:00:00Z"
     }
-  ]
+  ],
+  "hasMore": false
 }
 ```
 
-The endpoint returns up to `20` latest encrypted messages for the current user.
+The endpoint returns up to `10` encrypted messages for the current user, newest
+first. Increase the zero-based `page` parameter while `hasMore` is `true`.
 It never returns another user's messages.
 
 ## Error Responses

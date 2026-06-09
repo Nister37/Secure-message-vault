@@ -1,11 +1,28 @@
+import { useEffect, useState } from "react";
+
 import { CopyIcon } from "./Icons.jsx";
 
-export function ResultCard({ mode, result, onCopy }) {
+export function ResultCard({ cardRef, mode, result, onCopy }) {
+    const [isCopied, setIsCopied] = useState(false);
     const title = mode === "encrypt" ? "Encrypted message" : "Decrypted message";
     const resultType = mode === "encrypt" ? "encrypted" : "decrypted";
 
+    useEffect(() => {
+        setIsCopied(false);
+    }, [mode, result]);
+
+    async function handleCopy() {
+        if (await onCopy()) {
+            setIsCopied(true);
+        }
+    }
+
     return (
-        <aside className="card result-card" aria-labelledby="result-title">
+        <aside
+            ref={cardRef}
+            className="card result-card"
+            aria-labelledby="result-title"
+        >
             <div className="card-content">
                 <p className="eyebrow">Result</p>
                 <h2 id="result-title">{title}</h2>
@@ -25,15 +42,19 @@ export function ResultCard({ mode, result, onCopy }) {
                     )}
                 </div>
                 <button
-                    className="button button-secondary button-full"
+                    className={`button button-secondary button-full ${
+                        isCopied ? "button-copied" : ""
+                    }`}
                     type="button"
-                    aria-label="Copy result"
-                    title="Copy result"
+                    aria-label={isCopied ? "Result copied" : "Copy result"}
+                    title={isCopied ? "Result copied" : "Copy result"}
                     disabled={!result}
-                    onClick={onCopy}
+                    onClick={handleCopy}
                 >
                     <CopyIcon />
-                    <span className="copy-label">Copy result</span>
+                    <span className="copy-label">
+                        {isCopied ? "Copied" : "Copy result"}
+                    </span>
                 </button>
             </div>
         </aside>

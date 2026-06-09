@@ -32,7 +32,7 @@ hosting, Jenkins, or deployment automation.
 
 - Backend: Java 21, Spring Boot, Spring Security, Spring Data JPA, Flyway.
 - Database: PostgreSQL in Docker Compose, H2 for tests.
-- Frontend: React, JavaScript, Vite, CSS.
+- Frontend: React, JavaScript, Vite, Anime.js, CSS.
 - Infrastructure: Docker Compose and GitHub Actions.
 
 ## Quick Start

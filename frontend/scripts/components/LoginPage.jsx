@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { login } from "../api/authApi.js";
 import {
@@ -6,17 +6,29 @@ import {
     rememberUsername,
 } from "../auth/session.js";
 import { errorMessage } from "../ui/feedback.js";
+import {
+    animateLoginEntrance,
+    navigateWithTransition,
+    shake,
+} from "../ui/animations.js";
 import { FeedbackMessage } from "./FeedbackMessage.jsx";
+import { LoadingButton } from "./LoadingButton.jsx";
 
 export function LoginPage() {
     const hasRememberedUser = getRememberedUsername();
+    const cardRef = useRef(null);
+    const formRef = useRef(null);
+    const shakeAnimationRef = useRef(null);
     const [feedback, setFeedback] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (hasRememberedUser) {
             window.location.replace("encryption.html");
+            return;
         }
+
+        animateLoginEntrance(cardRef.current);
     }, [hasRememberedUser]);
 
     if (hasRememberedUser) {
@@ -38,9 +50,11 @@ export function LoginPage() {
         try {
             const user = await login(data.get("username"), data.get("password"));
             rememberUsername(user.username);
-            window.location.assign("encryption.html");
+            await navigateWithTransition("encryption.html");
         } catch (error) {
             setFeedback(errorMessage(error, "Unable to sign in."));
+            shakeAnimationRef.current?.revert();
+            shakeAnimationRef.current = shake(formRef.current);
         } finally {
             setIsSubmitting(false);
         }
@@ -48,13 +62,17 @@ export function LoginPage() {
 
     return (
         <main className="auth-layout">
-            <section className="auth-card" aria-labelledby="login-title">
+            <section
+                ref={cardRef}
+                className="auth-card"
+                aria-labelledby="login-title"
+            >
                 <h2 id="login-title">Sign in to your account</h2>
                 <p className="muted">
                     Enter your credentials to open the message workspace.
                 </p>
 
-                <form className="form-stack" onSubmit={handleSubmit}>
+                <form ref={formRef} className="form-stack" onSubmit={handleSubmit}>
                     <div className="form-field">
                         <label htmlFor="username">Username</label>
                         <input
@@ -81,13 +99,14 @@ export function LoginPage() {
 
                     <FeedbackMessage message={feedback} role="alert" />
 
-                    <button
+                    <LoadingButton
                         className="button button-primary button-full"
                         type="submit"
-                        disabled={isSubmitting}
+                        loading={isSubmitting}
+                        loadingLabel="Signing in..."
                     >
-                        {isSubmitting ? "Signing in..." : "Sign in"}
-                    </button>
+                        Sign in
+                    </LoadingButton>
                 </form>
             </section>
         </main>
