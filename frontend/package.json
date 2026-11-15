@@ -8,7 +8,9 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/workspaceReducer.test.ts"
+    "lint": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/workspaceReducer.test.ts",
+    "test:e2e": "node tests/smoke.spec.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.6",

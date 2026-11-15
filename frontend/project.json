@@ -33,6 +33,13 @@
         "cwd": "frontend"
       }
     },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm run lint",
+        "cwd": "frontend"
+      }
+    },
     "test": {
       "executor": "nx:run-commands",
       "options": {

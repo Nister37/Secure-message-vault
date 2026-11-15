@@ -18,6 +18,18 @@
         "command": "node scripts/run-gradle.cjs test"
       }
     },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node scripts/run-gradle.cjs compileJava compileTestJava"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node scripts/run-gradle.cjs javadoc"
+      }
+    },
     "serve": {
       "executor": "nx:run-commands",
       "options": {

@@ -2,6 +2,8 @@ services:
   postgres:
     image: postgres:16-alpine
     container_name: zadanie-rekrutacyjne-postgres
+    networks:
+      - secure-net
     environment:
       POSTGRES_DB: ${DB_NAME:-zadanie_rekrutacyjne}
       POSTGRES_USER: ${DB_USERNAME:-zadanie_rekrutacyjne}
@@ -25,6 +27,8 @@ services:
       dockerfile: Dockerfile
     image: zadanie-rekrutacyjne-backend:${IMAGE_TAG:-local}
     container_name: zadanie-rekrutacyjne-backend
+    networks:
+      - secure-net
     environment:
       SPRING_PROFILES_ACTIVE: container
       APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?Set APP_ENCRYPTION_KEY in .env}
@@ -53,13 +57,16 @@ services:
       dockerfile: Dockerfile
     image: zadanie-rekrutacyjne-frontend:${IMAGE_TAG:-local}
     container_name: zadanie-rekrutacyjne-frontend
+    networks:
+      - secure-net
     environment:
       VITE_API_PROXY_TARGET: http://app:8080
     ports:
       - "${FRONTEND_PORT:-5173}:5173"
     volumes:
       - ./frontend:/workspace
-      - /workspace/node_modules
+      - frontend-node-modules:/workspace/node_modules
+      - frontend-dist:/workspace/dist
     depends_on:
       app:
         condition: service_healthy
@@ -76,5 +83,11 @@ services:
       retries: 5
       start_period: 5s
 
+networks:
+  secure-net:
+    driver: bridge
+
 volumes:
   postgres-data:
+  frontend-node-modules:
+  frontend-dist:

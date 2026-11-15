@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Secure message recruitment application monorepo",
+  "packageManager": "npm@10.8.2",
   "scripts": {
     "dev": "nx dev frontend",
     "dev:frontend": "nx dev frontend",
@@ -13,9 +14,13 @@
     "build:backend": "nx build backend",
     "serve:backend": "nx serve backend",
     "test": "nx run-many -t test",
-    "build": "nx run-many -t build"
+    "test:e2e": "npm --prefix frontend run test:e2e",
+    "build": "nx run-many -t build",
+    "typecheck": "nx run-many -t typecheck",
+    "lint": "nx run-many -t lint"
   },
   "devDependencies": {
-    "nx": "^23.1.0"
+    "nx": "^23.1.0",
+    "playwright": "^1.65.1"
   }
 }
