@@ -1,18 +1,23 @@
 ### ===========================================
-### Auth API Manual Checks
+### Auth API Automated HTTP Checks
 ### ===========================================
 
 @baseUrl = http://localhost:8080
 
-### CSRF token - 200 OK
+### 1. CSRF token - 200 OK
 GET {{baseUrl}}/api/csrf
 Accept: application/json
 
 > {%
+    client.test("CSRF token returned successfully with 200 OK", function() {
+        client.assert(response.status === 200, "Response status is not 200");
+        client.assert(response.body.token !== undefined && response.body.token.length > 0, "CSRF token is missing");
+        client.assert(response.body.headerName === "X-XSRF-TOKEN", "Expected headerName to be X-XSRF-TOKEN");
+    });
     client.global.set("csrfToken", response.body.token);
 %}
 
-### Login as Pawel - 200 OK
+### 2. Login as Pawel - 200 OK
 POST {{baseUrl}}/api/auth/login
 Accept: application/json
 Content-Type: application/json
@@ -23,7 +28,15 @@ X-XSRF-TOKEN: {{csrfToken}}
   "password": "password123"
 }
 
-### Login as Tomasz - 200 OK
+> {%
+    client.test("Login as Pawel succeeded with 200 OK", function() {
+        client.assert(response.status === 200, "Response status is not 200");
+        client.assert(response.body.username === "pawel", "Expected username pawel");
+        client.assert(response.body.authenticated === true, "Expected authenticated true");
+    });
+%}
+
+### 3. Login as Tomasz - 200 OK
 POST {{baseUrl}}/api/auth/login
 Accept: application/json
 Content-Type: application/json
@@ -34,7 +47,15 @@ X-XSRF-TOKEN: {{csrfToken}}
   "password": "password123"
 }
 
-### Invalid login - 401 Unauthorized
+> {%
+    client.test("Login as Tomasz succeeded with 200 OK", function() {
+        client.assert(response.status === 200, "Response status is not 200");
+        client.assert(response.body.username === "tomasz", "Expected username tomasz");
+        client.assert(response.body.authenticated === true, "Expected authenticated true");
+    });
+%}
+
+### 4. Invalid login - 401 Unauthorized
 POST {{baseUrl}}/api/auth/login
 Accept: application/json
 Content-Type: application/json
@@ -45,8 +66,21 @@ X-XSRF-TOKEN: {{csrfToken}}
   "password": "wrong-password"
 }
 
-### Logout - 204 No Content
+> {%
+    client.test("Invalid credentials rejected with 401 Unauthorized", function() {
+        client.assert(response.status === 401, "Expected 401 Unauthorized");
+        client.assert(response.body.code === "INVALID_CREDENTIALS", "Expected code INVALID_CREDENTIALS");
+        client.assert(response.body.message === "Username or password is invalid", "Expected invalid credentials message");
+    });
+%}
+
+### 5. Logout - 204 No Content
 POST {{baseUrl}}/api/auth/logout
 Accept: application/json
 X-XSRF-TOKEN: {{csrfToken}}
 
+> {%
+    client.test("Logout succeeded with 204 No Content", function() {
+        client.assert(response.status === 204, "Expected 204 No Content");
+    });
+%}

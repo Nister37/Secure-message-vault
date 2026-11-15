@@ -1,15 +1,34 @@
 ### ===========================================
-### Frontend Pages Manual Smoke
+### Frontend Pages Automated Smoke Checks
 ### ===========================================
 
 @frontendUrl = http://localhost:5173
 
-### Root redirects to login
+### 1. Root entry point
 GET {{frontendUrl}}/
 
-### Login page
+> {%
+    client.test("Root endpoint is reachable", function() {
+        client.assert(response.status === 200 || response.status === 302, "Expected 200 OK or 302 Found");
+    });
+%}
+
+### 2. Login page HTML shell
 GET {{frontendUrl}}/login.html
 
-### Workspace HTML shell
-### React renders the workspace only after session validation.
+> {%
+    client.test("Login page returned HTML shell with 200 OK", function() {
+        client.assert(response.status === 200, "Response status is not 200");
+        client.assert(response.contentType.mimeType === "text/html", "Expected text/html content type");
+    });
+%}
+
+### 3. Workspace HTML shell
 GET {{frontendUrl}}/encryption.html
+
+> {%
+    client.test("Workspace HTML shell returned with 200 OK", function() {
+        client.assert(response.status === 200, "Response status is not 200");
+        client.assert(response.contentType.mimeType === "text/html", "Expected text/html content type");
+    });
+%}

@@ -1,17 +1,19 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller;
 
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.TestHelper;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.GlobalExceptionHandler;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.domain.UserId;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.dto.SliceResponse;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.DecryptMessageRequest;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.EncryptMessageRequest;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.mapper.MessageApiMapperImpl;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.domain.EncryptedMessage;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.MessageCryptoException;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.DecryptMessageCommand;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.DecryptMessageUseCase;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.EncryptMessageCommand;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.EncryptMessageUseCase;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.ListUserMessagesUseCase;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security.AuthenticatedUserPrincipal;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.test.WithMockCustomUser;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security.SecurityConfiguration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,44 +23,38 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
-import java.util.UUID;
 
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.springframework.boot.webmvc.test.autoconfigure.MockMvcBuilderCustomizer;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+
 @WebMvcTest(MessageController.class)
 @AutoConfigureMockMvc
-@Import({SecurityConfiguration.class, MessageApiMapperImpl.class, GlobalExceptionHandler.class, MessageControllerTest.TestSecurityConfig.class})
+@Import({SecurityConfiguration.class, MessageApiMapperImpl.class, GlobalExceptionHandler.class, MessageControllerTest.SecurityMockMvcConfig.class})
 class MessageControllerTest {
 
     @TestConfiguration
-    @EnableWebSecurity
-    static class TestSecurityConfig {
+    static class SecurityMockMvcConfig {
+        @Bean
+        MockMvcBuilderCustomizer securityMockMvcBuilderCustomizer() {
+            return builder -> builder.apply(springSecurity());
+        }
     }
-
-    private static final UUID OWNER_ID =
-            UUID.fromString("11111111-1111-1111-1111-111111111111");
-    private static final UserId USER_ID = UserId.of(OWNER_ID);
-
-    private static final AuthenticatedUserPrincipal USER = new AuthenticatedUserPrincipal(
-            OWNER_ID,
-            "pawel",
-            "encoded",
-            List.of(new SimpleGrantedAuthority("ROLE_USER"))
-    );
 
     @Autowired
     private MockMvc mockMvc;
@@ -73,12 +69,13 @@ class MessageControllerTest {
     private ListUserMessagesUseCase listUserMessagesUseCase;
 
     @Test
+    @WithMockCustomUser
     void encryptsPlaintextThroughJsonEndpoint() throws Exception {
-        when(encryptMessageUseCase.encrypt(USER_ID, "REST secret"))
-                .thenReturn(new EncryptedMessage(USER_ID, "encrypted"));
+        EncryptMessageCommand expectedCommand = TestHelper.encryptCommand(TestHelper.DEFAULT_USER_ID, "REST secret");
+        when(encryptMessageUseCase.encrypt(expectedCommand))
+                .thenReturn(TestHelper.encryptedMessage(TestHelper.DEFAULT_USER_ID, "encrypted"));
 
         mockMvc.perform(post("/api/messages/encrypt")
-                        .with(user(USER))
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -88,16 +85,17 @@ class MessageControllerTest {
                 .andExpect(jsonPath("$.message").value("encrypted"))
                 .andExpect(jsonPath("$.message", not(is("REST secret"))));
 
-        verify(encryptMessageUseCase).encrypt(USER_ID, "REST secret");
+        verify(encryptMessageUseCase).encrypt(expectedCommand);
     }
 
     @Test
+    @WithMockCustomUser
     void decryptsOwnedMessagesThroughJsonEndpoint() throws Exception {
-        when(decryptMessageUseCase.decrypt(USER_ID, "encrypted"))
+        DecryptMessageCommand expectedCommand = TestHelper.decryptCommand(TestHelper.DEFAULT_USER_ID, "encrypted");
+        when(decryptMessageUseCase.decrypt(expectedCommand))
                 .thenReturn("REST secret");
 
         mockMvc.perform(post("/api/messages/decrypt")
-                        .with(user(USER))
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -106,19 +104,19 @@ class MessageControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("REST secret"));
 
-        verify(decryptMessageUseCase).decrypt(USER_ID, "encrypted");
+        verify(decryptMessageUseCase).decrypt(expectedCommand);
     }
 
     @Test
+    @WithMockCustomUser
     void returnsOwnedMessageHistory() throws Exception {
-        when(listUserMessagesUseCase.history(USER_ID, 1))
+        when(listUserMessagesUseCase.history(TestHelper.DEFAULT_USER_ID, 1))
                 .thenReturn(new SliceResponse<>(
-                        List.of(new EncryptedMessage(USER_ID, "encrypted")),
+                        List.of(TestHelper.encryptedMessage(TestHelper.DEFAULT_USER_ID, "encrypted")),
                         true
                 ));
 
         mockMvc.perform(get("/api/messages")
-                        .with(user(USER))
                         .param("page", "1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.messages[0].id").isNotEmpty())
@@ -126,13 +124,13 @@ class MessageControllerTest {
                 .andExpect(jsonPath("$.messages[0].createdAt").isNotEmpty())
                 .andExpect(jsonPath("$.hasMore").value(true));
 
-        verify(listUserMessagesUseCase).history(USER_ID, 1);
+        verify(listUserMessagesUseCase).history(TestHelper.DEFAULT_USER_ID, 1);
     }
 
     @Test
+    @WithMockCustomUser
     void rejectsBlankAndOversizedMessages() throws Exception {
         mockMvc.perform(post("/api/messages/encrypt")
-                        .with(user(USER))
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -143,7 +141,6 @@ class MessageControllerTest {
                 .andExpect(jsonPath("$.fieldErrors.message").value("Message is required"));
 
         mockMvc.perform(post("/api/messages/encrypt")
-                        .with(user(USER))
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"message\":\""
@@ -154,7 +151,6 @@ class MessageControllerTest {
                         .value("Message must not exceed 10000 characters"));
 
         mockMvc.perform(post("/api/messages/decrypt")
-                        .with(user(USER))
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"message\":\""
@@ -168,12 +164,13 @@ class MessageControllerTest {
     }
 
     @Test
+    @WithMockCustomUser
     void returnsGenericErrorForInvalidCiphertext() throws Exception {
-        when(decryptMessageUseCase.decrypt(USER_ID, "invalid Base64!"))
+        DecryptMessageCommand expectedCommand = TestHelper.decryptCommand(TestHelper.DEFAULT_USER_ID, "invalid Base64!");
+        when(decryptMessageUseCase.decrypt(expectedCommand))
                 .thenThrow(new MessageCryptoException("Message could not be decrypted"));
 
         mockMvc.perform(post("/api/messages/decrypt")
-                        .with(user(USER))
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -186,14 +183,36 @@ class MessageControllerTest {
     }
 
     @Test
+    @WithMockCustomUser
     void returnsStableErrorForMalformedJson() throws Exception {
         mockMvc.perform(post("/api/messages/encrypt")
-                        .with(user(USER))
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{invalid"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"))
                 .andExpect(jsonPath("$.message").value("Request body is malformed"));
+    }
+
+    @Test
+    void rejectsUnauthenticatedRequests() throws Exception {
+        mockMvc.perform(get("/api/messages"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post("/api/messages/encrypt")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"message":"secret"}
+                                """))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post("/api/messages/decrypt")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"message":"encrypted"}
+                                """))
+                .andExpect(status().isUnauthorized());
     }
 }
