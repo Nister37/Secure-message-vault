@@ -29,9 +29,9 @@ Think of Secure Messages as a digital locked diary. When you write a private not
 ## Architecture Highlights
 
 - **Hexagonal Architecture (Ports & Adapters)**:
-  - **Inbound Ports**: `EncryptMessageUseCase`, `DecryptMessageUseCase`, `ListUserMessagesUseCase`.
+  - **Inbound Ports**: `EncryptMessageUseCase`, `DecryptMessageUseCase`, `ListUserMessagesUseCase` (accepting domain command models).
   - **Outbound Ports**: `CipherEnginePort`, `MessagePersistencePort`.
-  - **Outbound Adapters**: `JpaMessagePersistenceAdapter` (PostgreSQL/H2) and `AesGcmMessageCipher` (AES-128-GCM).
+  - **Outbound Adapters**: `JpaMessagePersistenceAdapter` (PostgreSQL/H2 persistence) and `AesGcmCipherAdapter` (AES-128-GCM cryptography).
   - **Domain Core**: Pure `EncryptedMessage` entity isolated from JPA annotations.
 - **Shared Kernel & Tactical DDD**:
   - Strongly typed `UserId` value object eliminating primitive obsession.
@@ -39,14 +39,21 @@ Think of Secure Messages as a digital locked diary. When you write a private not
   - Abstract `DomainException` unifying API error reporting under RFC 7807 standards.
 - **Open Host Service (OHS) & Published Language (PL)**:
   - OpenAPI 3.0 / Swagger UI documentation served live at `/swagger-ui.html` and `/api/docs`.
-  - Strict Jakarta validation constraints on DTO records synchronized with frontend TypeScript types.
+  - Strict Jakarta validation constraints on DTO records synchronized with frontend TypeScript types and Zod schemas.
 - **Anti-Corruption Layer (ACL)**:
-  - MapStruct mapper (`MessageApiMapper`) decouples API response contracts from domain models.
-  - Cryptographic exceptions translated safely without disclosing key or tag specifics.
+  - MapStruct mapper (`MessageApiMapper`) strictly maps external DTOs into domain commands and response contracts.
+  - Outbound cryptographic adapter translates cipher exceptions into clean domain exceptions without leakage.
+- **Testing Architecture & Patterns**:
+  - Declarative security mocking via `@WithMockCustomUser` eliminating manual security context setup.
+  - Test slices with `@WebMvcTest(MessageController.class)` and `@AutoConfigureMockMvc`.
+  - Object Mother pattern via `TestHelper` centralizing test entity, principal, and command creation.
+  - Enriched HTTP request integration scripts in `http/` with `client.assert(...)`.
+  - Automated Playwright browser smoke test suite verifying zero 4xx/5xx errors on DOM navigation and redirects.
 - **Modern TypeScript Frontend**:
   - Strict TypeScript migration with zero JavaScript files remaining.
   - State and server cache synchronization managed by TanStack Query (`@tanstack/react-query`).
   - Modular hooks (`useAuth`, `useMessageOperations`, `useMessageHistory`, `useClipboard`).
+  - Declarative forms with `react-hook-form` and `zodResolver`.
 
 ---
 
@@ -96,8 +103,8 @@ docker compose up -d --build --wait
 ### 4. Seeded Accounts
 | Username | Password | Role |
 |---|---|---|
-| `pawel` | `secret123` | USER |
-| `tomasz` | `secret123` | USER |
+| `pawel` | `password123` | USER |
+| `tomasz` | `password123` | USER |
 
 ---
 
@@ -150,10 +157,20 @@ Run the comprehensive test suite across the monorepo:
 ### 1. Nx Monorepo Commands
 ```bash
 # Run all unit and integration tests across projects
-npx nx run-many -t test
+npm test
+# or: npx nx run-many -t test
+
+# Run type checking across both projects
+npm run typecheck
+
+# Run linting across both projects
+npm run lint
 
 # Run build across all projects
-npx nx run-many -t build
+npm run build
+
+# Run Playwright browser end-to-end smoke tests
+npm run test:e2e
 ```
 
 ### 2. Backend Direct Commands

@@ -4,6 +4,7 @@ import {
     useReducer,
     useRef,
 } from "react";
+import { useAuth } from "../hooks/useAuth";
 import {
     initialWorkspaceState,
     workspaceReducer,
@@ -16,7 +17,8 @@ import { ModeTabs } from "./ModeTabs";
 import { ResultCard } from "./ResultCard";
 import { WorkspaceHeader } from "./WorkspaceHeader";
 
-export function WorkspacePage(): ReactElement {
+export function WorkspacePage(): ReactElement | null {
+    const { isAuthenticated, redirectToLogin } = useAuth();
     const [state, dispatch] = useReducer(workspaceReducer, initialWorkspaceState);
 
     const operationCardRef = useRef<HTMLElement>(null);
@@ -27,12 +29,21 @@ export function WorkspacePage(): ReactElement {
     const activeState = state.modes[activeMode];
 
     useLayoutEffect(() => {
+        if (!isAuthenticated) {
+            redirectToLogin();
+            return;
+        }
+
         animateWorkspaceEntrance({
             operation: operationCardRef.current,
             result: resultCardRef.current,
             history: historyCardRef.current,
         });
-    }, []);
+    }, [isAuthenticated, redirectToLogin]);
+
+    if (!isAuthenticated) {
+        return null;
+    }
 
     function handleModeChange(nextMode: MessageMode): void {
         dispatch({ type: "setMode", mode: nextMode });
