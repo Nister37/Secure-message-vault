@@ -4,7 +4,9 @@ import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.domain.UserId;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.dto.SliceResponse;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.domain.EncryptedMessage;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.MessageCryptoException;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.DecryptMessageCommand;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.DecryptMessageUseCase;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.EncryptMessageCommand;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.EncryptMessageUseCase;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.ListUserMessagesUseCase;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.out.CipherEnginePort;
@@ -26,21 +28,21 @@ public class MessageService implements EncryptMessageUseCase, DecryptMessageUseC
 
     @Override
     @Transactional
-    public EncryptedMessage encrypt(UserId ownerId, String plaintext) {
+    public EncryptedMessage encrypt(EncryptMessageCommand command) {
         return persistencePort.save(new EncryptedMessage(
-                ownerId,
-                cipherEngine.encrypt(plaintext)
+                command.ownerId(),
+                cipherEngine.encrypt(command.plaintext())
         ));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public String decrypt(UserId ownerId, String encryptedMessage) {
-        if (!persistencePort.existsByOwnerIdAndEncryptedMessage(ownerId, encryptedMessage)) {
+    public String decrypt(DecryptMessageCommand command) {
+        if (!persistencePort.existsByOwnerIdAndEncryptedMessage(command.ownerId(), command.encryptedMessage())) {
             throw new MessageCryptoException("Message could not be decrypted");
         }
 
-        return cipherEngine.decrypt(encryptedMessage);
+        return cipherEngine.decrypt(command.encryptedMessage());
     }
 
     @Override

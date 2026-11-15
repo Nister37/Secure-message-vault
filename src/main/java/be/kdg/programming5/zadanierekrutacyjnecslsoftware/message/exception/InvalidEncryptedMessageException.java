@@ -8,7 +8,7 @@ public class InvalidEncryptedMessageException extends DomainException {
         super(
                 "DECRYPTION_FAILED",
                 "Message could not be decrypted",
-                HttpStatus.UNPROCESSABLE_ENTITY,
+                HttpStatus.UNPROCESSABLE_CONTENT,
                 cause
         );
     }
@@ -17,7 +17,7 @@ public class InvalidEncryptedMessageException extends DomainException {
         super(
                 "DECRYPTION_FAILED",
                 message,
-                HttpStatus.UNPROCESSABLE_ENTITY
+                HttpStatus.UNPROCESSABLE_CONTENT
         );
     }
 }

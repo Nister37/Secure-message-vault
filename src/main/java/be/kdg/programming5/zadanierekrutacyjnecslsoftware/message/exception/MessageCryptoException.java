@@ -8,10 +8,10 @@ import org.springframework.http.HttpStatus;
  */
 public class MessageCryptoException extends DomainException {
     public MessageCryptoException(String message) {
-        super("CRYPTO_ERROR", message, HttpStatus.UNPROCESSABLE_ENTITY);
+        super("CRYPTO_ERROR", message, HttpStatus.UNPROCESSABLE_CONTENT);
     }
 
     public MessageCryptoException(String message, Throwable cause) {
-        super("CRYPTO_ERROR", message, HttpStatus.UNPROCESSABLE_ENTITY, cause);
+        super("CRYPTO_ERROR", message, HttpStatus.UNPROCESSABLE_CONTENT, cause);
     }
 }

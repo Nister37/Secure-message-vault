@@ -9,7 +9,9 @@ import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.map
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.domain.EncryptedMessage;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.InvalidEncryptedMessageException;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.MessageCryptoException;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.DecryptMessageCommand;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.DecryptMessageUseCase;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.EncryptMessageCommand;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.EncryptMessageUseCase;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.ListUserMessagesUseCase;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security.AuthenticatedUserPrincipal;
@@ -50,7 +52,8 @@ public class MessageController {
             @AuthenticationPrincipal AuthenticatedUserPrincipal user,
             @Valid @RequestBody EncryptMessageRequest request
     ) {
-        EncryptedMessage encryptedMessage = encryptMessageUseCase.encrypt(user.getUserId(), request.message());
+        EncryptMessageCommand command = messageApiMapper.toCommand(user.getUserId(), request);
+        EncryptedMessage encryptedMessage = encryptMessageUseCase.encrypt(command);
         return messageApiMapper.toMessageResponse(encryptedMessage);
     }
 
@@ -67,7 +70,8 @@ public class MessageController {
             @Valid @RequestBody DecryptMessageRequest request
     ) {
         try {
-            return new MessageResponse(decryptMessageUseCase.decrypt(user.getUserId(), request.message()));
+            DecryptMessageCommand command = messageApiMapper.toCommand(user.getUserId(), request);
+            return new MessageResponse(decryptMessageUseCase.decrypt(command));
         } catch (MessageCryptoException exception) {
             throw new InvalidEncryptedMessageException(exception);
         }
