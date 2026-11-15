@@ -1,6 +1,6 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception;
 
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.exception.DomainException;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.DomainException;
 import org.springframework.http.HttpStatus;
 
 /**

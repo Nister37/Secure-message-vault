@@ -1,11 +1,11 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware;
 
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.domain.UserId;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.DecryptMessageRequest;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.controller.dto.EncryptMessageRequest;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.domain.EncryptedMessage;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.DecryptMessageCommand;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.EncryptMessageCommand;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.UserId;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.adapter.in.rest.DecryptMessageRequest;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.adapter.in.rest.EncryptMessageRequest;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.domain.aggregate.EncryptedMessage;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.port.in.command.DecryptMessageCommand;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.port.in.command.EncryptMessageCommand;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.controller.dto.AuthRequest;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security.AuthenticatedUserPrincipal;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;

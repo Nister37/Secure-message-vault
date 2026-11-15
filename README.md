@@ -28,11 +28,13 @@ Think of Secure Messages as a digital locked diary. When you write a private not
 
 ## Architecture Highlights
 
-- **Hexagonal Architecture (Ports & Adapters)**:
-  - **Inbound Ports**: `EncryptMessageUseCase`, `DecryptMessageUseCase`, `ListUserMessagesUseCase` (accepting domain command models).
-  - **Outbound Ports**: `CipherEnginePort`, `MessagePersistencePort`.
-  - **Outbound Adapters**: `JpaMessagePersistenceAdapter` (PostgreSQL/H2 persistence) and `AesGcmCipherAdapter` (AES-128-GCM cryptography).
-  - **Domain Core**: Pure `EncryptedMessage` entity isolated from JPA annotations.
+- **Hexagonal Architecture (Ports & Adapters - Programming 6 Taxonomy)**:
+  - **Inbound Adapters (`adapter/in/`)**: `MessageController`, `EncryptMessageRequest`, `DecryptMessageRequest`, `MessageResponse`, `MessageApiMapper` (REST), and `EncryptionConsoleRunner`, `EncryptionConsoleView` (Console).
+  - **Outbound Adapters (`adapter/out/`)**: `PostgresMessagePersistenceAdapter`, `EncryptedMessageRepository`, `EncryptedMessageJpaEntity` (PostgreSQL persistence) and `AesGcmCipherAdapter`, `AesGcmMessageCipher` (AES-128-GCM cryptography).
+  - **Core Application Services (`core/`)**: `DefaultEncryptMessageUseCase`, `DefaultDecryptMessageUseCase`, `DefaultListUserMessagesUseCase`, and composite `MessageService`.
+  - **Domain Model (`domain/`)**: Pure `EncryptedMessage` aggregate root isolated from JPA annotations under `domain/aggregate/`, with designated `domain/vo/` and `domain/enums/` modules.
+  - **Ports (`port/`)**: Inbound use cases (`port/in/usecase/`), domain commands (`port/in/command/`), and outbound persistence/crypto ports (`port/out/`).
+  - **Top-Level Infrastructure & Shared Kernel**: `config/` (`SecurityConfiguration`, `GlobalExceptionHandler`, `OpenApiConfiguration`) and `common/` (`UserId`, `DomainException`, `SliceResponse`).
 - **Shared Kernel & Tactical DDD**:
   - Strongly typed `UserId` value object eliminating primitive obsession.
   - Decoupled `SliceResponse<T>` pagination contract free from Spring Data web coupling.

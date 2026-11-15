@@ -1,6 +1,6 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security;
 
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.domain.UserId;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.UserId;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
