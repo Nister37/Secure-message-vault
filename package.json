@@ -1,0 +1,21 @@
+{
+  "name": "zadanie-rekrutacyjne-csl-software",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Secure message recruitment application monorepo",
+  "scripts": {
+    "dev": "nx dev frontend",
+    "dev:frontend": "nx dev frontend",
+    "build:frontend": "nx build frontend",
+    "test:frontend": "nx test frontend",
+    "typecheck:frontend": "nx typecheck frontend",
+    "test:backend": "nx test backend",
+    "build:backend": "nx build backend",
+    "serve:backend": "nx serve backend",
+    "test": "nx run-many -t test",
+    "build": "nx run-many -t build"
+  },
+  "devDependencies": {
+    "nx": "^23.1.0"
+  }
+}

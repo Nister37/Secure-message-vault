@@ -40,3 +40,8 @@ out/
 ### Frontend ###
 frontend/node_modules/
 frontend/dist/
+
+.agentbridge/
+WORK_PLAN.md
+.nx/
+node_modules/
