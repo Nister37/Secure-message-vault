@@ -1,10 +1,17 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception;
 
-public class MessageCryptoException extends RuntimeException {
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.exception.DomainException;
+import org.springframework.http.HttpStatus;
+
+/**
+ * Domain exception thrown when cryptographic operations fail or ciphertext cannot be decrypted.
+ */
+public class MessageCryptoException extends DomainException {
     public MessageCryptoException(String message) {
-        super(message);
+        super("CRYPTO_ERROR", message, HttpStatus.UNPROCESSABLE_ENTITY);
     }
+
     public MessageCryptoException(String message, Throwable cause) {
-        super(message, cause);
+        super("CRYPTO_ERROR", message, HttpStatus.UNPROCESSABLE_ENTITY, cause);
     }
 }

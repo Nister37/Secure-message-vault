@@ -1,54 +1,55 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.services;
 
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.crypto.MessageCipher;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.business.domain.EncryptedMessage;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.domain.UserId;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.dto.SliceResponse;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.domain.EncryptedMessage;
 import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception.MessageCryptoException;
-import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.persistence.EncryptedMessageRepository;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.DecryptMessageUseCase;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.EncryptMessageUseCase;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.in.ListUserMessagesUseCase;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.out.CipherEnginePort;
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.out.MessagePersistencePort;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.UUID;
-
 /**
- * Message use-case service.
- *
- * <p>Encryption creates a new stored message for the current user. Decryption
- * first checks that the encrypted value belongs to that same user, so a valid
- * ciphertext copied from another account is rejected before decryption.</p>
+ * Message application service implementing domain use case ports.
  */
 @Service
 @RequiredArgsConstructor
-public class MessageService {
+public class MessageService implements EncryptMessageUseCase, DecryptMessageUseCase, ListUserMessagesUseCase {
     private static final int HISTORY_PAGE_SIZE = 10;
 
-    private final MessageCipher messageCipher;
-    private final EncryptedMessageRepository messageRepository;
+    private final CipherEnginePort cipherEngine;
+    private final MessagePersistencePort persistencePort;
 
+    @Override
     @Transactional
-    public EncryptedMessage encrypt(UUID ownerId, String plaintext) {
-        return messageRepository.save(new EncryptedMessage(
+    public EncryptedMessage encrypt(UserId ownerId, String plaintext) {
+        return persistencePort.save(new EncryptedMessage(
                 ownerId,
-                messageCipher.encrypt(plaintext)
+                cipherEngine.encrypt(plaintext)
         ));
     }
 
+    @Override
     @Transactional(readOnly = true)
-    public String decrypt(UUID ownerId, String encryptedMessage) {
-        if (!messageRepository.existsByOwnerIdAndEncryptedMessage(ownerId, encryptedMessage)) {
+    public String decrypt(UserId ownerId, String encryptedMessage) {
+        if (!persistencePort.existsByOwnerIdAndEncryptedMessage(ownerId, encryptedMessage)) {
             throw new MessageCryptoException("Message could not be decrypted");
         }
 
-        return messageCipher.decrypt(encryptedMessage);
+        return cipherEngine.decrypt(encryptedMessage);
     }
 
+    @Override
     @Transactional(readOnly = true)
-    public Slice<EncryptedMessage> history(UUID ownerId, int page) {
-        return messageRepository.findByOwnerIdOrderByCreatedAtDescIdDesc(
-                        ownerId,
-                        PageRequest.of(page, HISTORY_PAGE_SIZE)
-                );
+    public SliceResponse<EncryptedMessage> history(UserId ownerId, int page) {
+        return persistencePort.findByOwnerId(
+                ownerId,
+                page,
+                HISTORY_PAGE_SIZE
+        );
     }
 }

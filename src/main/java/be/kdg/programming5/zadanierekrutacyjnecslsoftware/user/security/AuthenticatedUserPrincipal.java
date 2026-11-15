@@ -1,5 +1,6 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.user.security;
 
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.domain.UserId;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +37,10 @@ public final class AuthenticatedUserPrincipal implements UserDetails {
 
     @NonNull
     private final Collection<? extends GrantedAuthority> authorities;
+
+    public UserId getUserId() {
+        return UserId.of(id);
+    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

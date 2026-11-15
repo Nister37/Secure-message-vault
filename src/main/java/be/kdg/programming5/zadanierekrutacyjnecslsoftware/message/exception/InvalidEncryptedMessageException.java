@@ -1,7 +1,23 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.exception;
 
-public class InvalidEncryptedMessageException extends RuntimeException {
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.common.exception.DomainException;
+import org.springframework.http.HttpStatus;
+
+public class InvalidEncryptedMessageException extends DomainException {
     public InvalidEncryptedMessageException(Throwable cause) {
-        super(cause);
+        super(
+                "DECRYPTION_FAILED",
+                "Message could not be decrypted",
+                HttpStatus.UNPROCESSABLE_ENTITY,
+                cause
+        );
+    }
+
+    public InvalidEncryptedMessageException(String message) {
+        super(
+                "DECRYPTION_FAILED",
+                message,
+                HttpStatus.UNPROCESSABLE_ENTITY
+        );
     }
 }

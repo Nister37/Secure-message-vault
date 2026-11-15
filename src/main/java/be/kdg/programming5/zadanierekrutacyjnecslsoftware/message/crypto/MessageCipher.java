@@ -1,20 +1,10 @@
 package be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.crypto;
 
+import be.kdg.programming5.zadanierekrutacyjnecslsoftware.message.ports.out.CipherEnginePort;
+
 /**
  * Boundary for reversible message encryption.
- *
- * <p>The application depends on this contract rather than directly on
- * AES-GCM, which keeps the service focused on message ownership and storage
- * while the implementation owns key and ciphertext details.</p>
+ * Extends the outbound {@link CipherEnginePort} for hexagonal architecture alignment.
  */
-public interface MessageCipher {
-    /**
-     * Encrypts plaintext into the transport-safe format stored by the app.
-     */
-    String encrypt(String plaintext);
-
-    /**
-     * Decrypts a value produced by {@link #encrypt(String)}.
-     */
-    String decrypt(String encryptedMessage);
+public interface MessageCipher extends CipherEnginePort {
 }
