@@ -1,5 +1,13 @@
 # Secure Messages Monorepo
 
+## Demonstration
+
+[![Watch the Secure Message Vault walkthrough](docs/demo/secure-message-vault-demo-v3-thumbnail.png)](docs/demo/secure-message-vault-demo-v3.mp4)
+
+[Watch the 1:44 demo](docs/demo/secure-message-vault-demo-v3.mp4) · [English captions](docs/demo/secure-message-vault-demo-v3.vtt)
+
+Create a private note, recover it from the owner's session, and see a second account denied. The walkthrough covers input validation, server-side encryption, and the boundary between the React client and the Spring Boot use cases.
+
 > Authenticated message encryption and decryption vault powered by Spring Boot 4, React 19, TypeScript, and Hexagonal Architecture.
 
 <p align="center">
